@@ -299,9 +299,6 @@ export default function UnifiedSideFlowPanel({
                     >
                       {tab.title}
                     </span>
-                    <span className="text-[10px] text-[#5b6b7a] truncate font-medium">
-                      {tab.code || tab.id}
-                    </span>
                   </div>
                 </div>
 

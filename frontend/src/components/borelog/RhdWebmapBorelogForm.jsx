@@ -403,7 +403,8 @@ export default function RhdWebmapBorelogForm({
                 + ADD STRATUM LAYER
               </button>
             </div>
-            <table className="borelog-table">
+            <div className="overflow-x-auto">
+              <table className="borelog-table">
               <thead>
                 <tr>
                   <th style={{ width: '12%' }}>Top Depth (m)</th>
@@ -466,6 +467,7 @@ export default function RhdWebmapBorelogForm({
                 ))}
               </tbody>
             </table>
+            </div>
           </div>
 
           {/* Sub-Section 2: SPT Blow Counts & N-Values */}
@@ -480,7 +482,8 @@ export default function RhdWebmapBorelogForm({
                 + ADD SPT TEST
               </button>
             </div>
-            <table className="borelog-table">
+            <div className="overflow-x-auto">
+              <table className="borelog-table">
               <thead>
                 <tr>
                   <th style={{ width: '15%' }}>Depth (m)</th>
@@ -548,6 +551,7 @@ export default function RhdWebmapBorelogForm({
                 ))}
               </tbody>
             </table>
+            </div>
           </div>
 
           {/* Bottom Action Strip: Save & Webmap Sync */}

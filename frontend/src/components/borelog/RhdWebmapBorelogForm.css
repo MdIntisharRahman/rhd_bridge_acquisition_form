@@ -2,6 +2,7 @@
 
 .borelog-table {
   width: 100%;
+  min-width: 560px;
   border-collapse: separate;
   border-spacing: 0;
   font-size: 0.8125rem;

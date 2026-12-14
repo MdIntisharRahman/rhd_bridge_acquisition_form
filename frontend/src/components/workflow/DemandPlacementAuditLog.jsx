@@ -142,10 +142,10 @@ export default function DemandPlacementAuditLog({ acquisitionType = 'BRIDGE', ac
       <div className="flex items-center justify-between flex-wrap gap-2 p-3 bg-white/80 rounded-xl border border-slate-200/80 shadow-xs">
         <div className="flex items-center space-x-2">
           <History className="w-4 h-4 text-[#034081]" />
-          <span className="font-mono text-xs font-bold text-[#00225a] uppercase tracking-wide">
+          <span className="text-xs font-bold text-[#00225a] uppercase tracking-wide">
             Demand Placement Activity & Change History
           </span>
-          <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-bold border border-slate-200">
+          <span className="text-[11px] font-mono px-2 py-0.5 rounded-xs bg-slate-100 text-slate-700 font-bold border border-slate-200">
             {logs.length} Total Records
           </span>
         </div>
@@ -155,7 +155,7 @@ export default function DemandPlacementAuditLog({ acquisitionType = 'BRIDGE', ac
           <button
             type="button"
             onClick={() => setFilterType('ALL')}
-            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold font-mono transition-all cursor-pointer ${
+            className={`px-2.5 py-1 rounded-xs text-[11px] font-bold transition-all cursor-pointer ${
               filterType === 'ALL'
                 ? 'bg-[#034081] text-white shadow-xs'
                 : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
@@ -167,7 +167,7 @@ export default function DemandPlacementAuditLog({ acquisitionType = 'BRIDGE', ac
           <button
             type="button"
             onClick={() => setFilterType('RETURNS')}
-            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold font-mono transition-all cursor-pointer flex items-center space-x-1 ${
+            className={`px-2.5 py-1 rounded-xs text-[11px] font-bold transition-all cursor-pointer flex items-center space-x-1 ${
               filterType === 'RETURNS'
                 ? 'bg-rose-700 text-white shadow-xs'
                 : 'bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200'
@@ -180,7 +180,7 @@ export default function DemandPlacementAuditLog({ acquisitionType = 'BRIDGE', ac
           <button
             type="button"
             onClick={() => setFilterType('EDITS')}
-            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold font-mono transition-all cursor-pointer flex items-center space-x-1 ${
+            className={`px-2.5 py-1 rounded-xs text-[11px] font-bold transition-all cursor-pointer flex items-center space-x-1 ${
               filterType === 'EDITS'
                 ? 'bg-indigo-700 text-white shadow-xs'
                 : 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200'
@@ -193,7 +193,7 @@ export default function DemandPlacementAuditLog({ acquisitionType = 'BRIDGE', ac
           <button
             type="button"
             onClick={() => setFilterType('TRANSITIONS')}
-            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold font-mono transition-all cursor-pointer flex items-center space-x-1 ${
+            className={`px-2.5 py-1 rounded-xs text-[11px] font-bold transition-all cursor-pointer flex items-center space-x-1 ${
               filterType === 'TRANSITIONS'
                 ? 'bg-emerald-700 text-white shadow-xs'
                 : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200'
@@ -208,7 +208,7 @@ export default function DemandPlacementAuditLog({ acquisitionType = 'BRIDGE', ac
             onClick={loadLogs}
             disabled={loading}
             title="Refresh logs"
-            className="p-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition-all cursor-pointer ml-1"
+            className="p-1 rounded-xs bg-slate-100 hover:bg-slate-200 text-slate-700 transition-all cursor-pointer ml-1"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           </button>

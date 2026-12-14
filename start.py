@@ -354,8 +354,8 @@ def main():
     print(f"   {Style.SLATE}Binding Interface:{Style.RESET}  {Style.BOLD}{args.host}:{args.port}{Style.RESET}")
 
     # 1. Dependency checks
-    if args.install:
-        ensure_dependencies(python_bin, auto_install=True)
+    # Always verify; installs only what is missing (empty venv / no node_modules)
+    ensure_dependencies(python_bin, auto_install=True)
 
     # 2. Database verification & auto-fallback
     print(f"\n{Style.CYAN}◆ [1/3]{Style.RESET} {Style.BOLD}Database Verification & Initialization{Style.RESET}")

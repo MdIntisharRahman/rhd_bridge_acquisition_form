@@ -133,61 +133,59 @@ export default function TopCommandBar({
   );
 
   return (
-    <header className="glass-header !shadow-none !border-none h-16 px-4 sm:px-6 flex items-center justify-between select-none z-30 sticky top-0 bg-white/85 backdrop-blur-md border-b border-[#cadbe7]/70">
+    <header className="glass-header !shadow-none !border-none h-16 px-3 sm:px-5 lg:px-6 flex items-center justify-between gap-2 select-none z-30 sticky top-0 bg-white/85 backdrop-blur-md border-b border-[#cadbe7]/70">
           {/* Brand & System Title with Authentic RHD Logo */}
-          <div className="flex items-center space-x-3">
+          <div className="flex items-center space-x-2 sm:space-x-3 min-w-0">
             {/* Collapsible Sidebar Toggle Button */}
             {onToggleSidebar && (
               <button
                 onClick={onToggleSidebar}
-                className="p-2 rounded-full bg-white/80 hover:bg-white text-[#112047] border border-[#cadbe7] shadow-xs hover:shadow-sm transition-all cursor-pointer flex items-center justify-center shrink-0"
+                className="p-2 min-w-[40px] min-h-[40px] rounded-full bg-white/80 hover:bg-white text-[#112047] border border-[#cadbe7] shadow-xs hover:shadow-sm transition-all cursor-pointer flex items-center justify-center shrink-0"
                 title={sidebarOpen ? "Hide navigation sidebar (Ctrl+B)" : "Open navigation sidebar (Ctrl+B)"}
                 aria-label="Toggle Sidebar"
+                aria-expanded={sidebarOpen}
               >
                 {sidebarOpen ? <PanelLeftClose className="w-4 h-4" /> : <PanelLeftOpen className="w-4 h-4" />}
               </button>
             )}
 
-            <div className="relative w-9 h-9 flex items-center justify-center p-0.5 shrink-0">
+            <div className="relative w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center p-0.5 shrink-0">
               <img 
                 src="/RHD_Logo_512.png" 
                 alt="RHD Logo" 
                 className="w-full h-full object-contain drop-shadow-2xs"
                 onError={(e) => { e.currentTarget.src = '/RHD_Logo.png'; }}
               />
-              <span 
-                className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#1e7e61] ring-2 ring-white animate-pulse shadow-xs" 
-                title="Institutional Gateway Live & Synced"
-              />
             </div>
-            <div className="flex flex-col">
+            <div className="flex flex-col min-w-0">
               <div className="flex items-center space-x-2">
-                <span className="font-extrabold text-lg tracking-tight text-[#112047]" style={{ fontFamily: 'var(--font-display)' }}>
+                <span className="font-extrabold text-base sm:text-lg tracking-tight text-[#112047] whitespace-nowrap" style={{ fontFamily: 'var(--font-display)' }}>
                   RHD DESC
                 </span>
-                <span className="text-[#cadbe7]">|</span>
-                <span className="text-xs text-[#1c508c] font-extrabold px-1.5 py-0.5 tracking-wider hidden sm:inline" style={{ fontFamily: 'var(--font-subhead)' }}>
+                <span className="text-[#cadbe7] hidden sm:inline">|</span>
+                <span className="text-xs text-[#1c508c] font-extrabold px-1.5 py-0.5 tracking-wider hidden sm:inline truncate" style={{ fontFamily: 'var(--font-subhead)' }}>
                   Data Exchange System for Coordination
                 </span>
               </div>
-              <span className="text-[10.5px] text-[#536b82] font-medium hidden md:inline">
+              <span className="text-[10.5px] text-[#536b82] font-medium hidden md:inline truncate">
                 Bridge Design Circle • Roads and Highways Department
               </span>
             </div>
           </div>
 
           {/* Right Command Utilities */}
-          <div className="flex items-center space-x-2 sm:space-x-3 text-xs">
+          <div className="flex items-center space-x-1.5 sm:space-x-3 text-xs shrink-0">
             {/* Live Webmap Portal External Button */}
             <a
               href="https://webmap.rhdbridge.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-festive-blue text-xs font-semibold px-3 py-1.5"
+              className="btn-festive-blue text-xs font-semibold px-2.5 sm:px-3 py-1.5 min-h-[38px]"
               title="Open national GIS webmap portal in new tab"
+              aria-label="Open national GIS webmap portal"
             >
-              <Globe className="w-3.5 h-3.5" />
-              <span>Webmap</span>
+              <Globe className="w-3.5 h-3.5 shrink-0" />
+              <span className="hidden sm:inline">Webmap</span>
             </a>
 
             {/* Role & Division Switcher Dropdown */}
@@ -195,20 +193,20 @@ export default function TopCommandBar({
               <button
                 onClick={() => setMenuOpen(!menuOpen)}
                 disabled={switching}
-                className="flex items-center space-x-2.5 px-3 py-1.5 rounded-xs bg-white/90 hover:bg-white text-[#112047] border border-[#cadbe7] transition-all cursor-pointer shadow-xs hover:shadow-sm active:scale-98"
+                className="flex items-center space-x-1.5 sm:space-x-2.5 px-2.5 sm:px-3 py-1.5 min-h-[38px] rounded-xs bg-white/90 hover:bg-white text-[#112047] border border-[#cadbe7] transition-all cursor-pointer shadow-xs hover:shadow-sm active:scale-98"
               >
-                <UserCog className="w-3.5 h-3.5 text-[#1c508c]" />
-                <div className="flex flex-col text-right">
-                  <span className="font-bold text-xs" style={{ fontFamily: 'var(--font-body)' }}>
+                <UserCog className="w-3.5 h-3.5 text-[#1c508c] shrink-0" />
+                <div className="flex flex-col text-right min-w-0">
+                  <span className="font-bold text-xs truncate max-w-[110px] sm:max-w-[180px] md:max-w-none" style={{ fontFamily: 'var(--font-body)' }}>
                     {isDivisionAccount ? `${currentUser.full_name}` : currentRoleMeta.label}
                   </span>
                 </div>
-                <ChevronDown className={`w-3.5 h-3.5 text-[#1c508c] transition-transform duration-200 ${menuOpen ? 'rotate-180' : ''}`} />
+                <ChevronDown className={`w-3.5 h-3.5 text-[#1c508c] shrink-0 transition-transform duration-200 ${menuOpen ? 'rotate-180' : ''}`} />
               </button>
 
               {menuOpen && (
                 <div 
-                  className="absolute right-0 top-full mt-2 w-88 sm:w-92 bg-white/95 backdrop-blur-3xl border border-[#cadbe7] rounded-2xl p-3 z-50 shadow-2xl dropdown-appear select-auto"
+                  className="absolute right-0 top-full mt-2 w-[min(22rem,calc(100vw-1.5rem))] sm:w-92 bg-white/95 backdrop-blur-3xl border border-[#cadbe7] rounded-2xl p-3 z-50 shadow-2xl dropdown-appear select-auto"
                   style={{
                     boxShadow: '0 28px 65px -12px rgba(17, 32, 71, 0.22), 0 12px 28px -6px rgba(17, 32, 71, 0.12), inset 0 1.5px 2px 0 rgba(255, 255, 255, 0.95)'
                   }}

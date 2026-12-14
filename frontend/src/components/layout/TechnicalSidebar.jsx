@@ -95,7 +95,7 @@ export default function TechnicalSidebar({ activeView, setActiveView, currentUse
   }
 
   return (
-    <aside className="relative w-64 h-full bg-white/80 backdrop-blur-3xl border-r border-white/90 flex flex-col justify-between shrink-0 select-none shadow-[6px_0_32px_-12px_rgba(0,34,90,0.09)] overflow-hidden">
+    <aside className="relative w-full h-full bg-white/92 lg:bg-white/80 backdrop-blur-3xl border-r border-white/90 flex flex-col justify-between shrink-0 select-none shadow-[6px_0_32px_-12px_rgba(0,34,90,0.09)] overflow-hidden">
       {/* Comforting Ambient Breathing Background Aurora */}
       <div className="comforting-aurora" aria-hidden="true" />
       <div className="comforting-aurora-secondary" aria-hidden="true" />
@@ -180,11 +180,10 @@ export default function TechnicalSidebar({ activeView, setActiveView, currentUse
         </nav>
       </div>
 
-      {/* User Information Footer Strip (Floating Frosted Glass Sanctuary Card) */}
-      <div className="relative z-10 p-2.5 m-2.5 s bg-white/75 backdrop-blur-md border border-white/90 shadow-xs flex items-center space-x-2.5 transition-all duration-300 hover:bg-white/95">
+      {/* User Information Footer Strip */}
+      <div className="relative z-10 p-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] m-2.5 bg-white/75 backdrop-blur-md border border-white/90 shadow-xs flex items-center space-x-2.5 transition-all duration-300 hover:bg-white/95">
         <div className="relative w-8 h-8 rounded-lg bg-gradient-to-br from-[#034081] to-[#00225a] text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-xs ring-2 ring-[#429afe]/20" style={{ fontFamily: 'var(--font-display)' }}>
           {currentUser?.full_name ? currentUser.full_name.substring(0, 2).toUpperCase() : 'RH'}
-          <span className="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full bg-[#15db7c] ring-1 ring-white comfort-status-pulse" />
         </div>
         <div className="flex flex-col min-w-0 flex-1">
           <span className="text-xs font-bold text-[#001139] truncate" style={{ fontFamily: 'var(--font-subhead)' }}>

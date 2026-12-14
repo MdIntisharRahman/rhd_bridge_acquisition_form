@@ -156,7 +156,7 @@ export default function PreparedDesignPackageCard({
 
       {/* Deliberation Office & Status Banner */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-        <div className="p-3 rounded-xs border border-slate-300 backdrop-blur-md">
+        <div className="p-3 rounded-xs border border-slate-300">
           <div className="text-[10.5px] font-bold text-slate-700/87 uppercase tracking-wider flex items-center space-x-1">
             <Building2 className="w-5 h-5 text-[#034081] mr-1.75" />
             <span>Design Division in Charge</span>
@@ -166,7 +166,7 @@ export default function PreparedDesignPackageCard({
           </div>
         </div>
 
-        <div className="p-3 rounded-xs border border-slate-300 backdrop-blur-md">
+        <div className="p-3 rounded-xs border border-slate-300">
           <div className="text-[10.5px] font-bold text-slate-700/87 uppercase tracking-wider flex items-center space-x-1">
             <ShieldCheck className="w-5 h-5 text-emerald-800 mr-1.75" />
             <span>Exchange Milestone</span>
@@ -180,7 +180,7 @@ export default function PreparedDesignPackageCard({
           </div>
         </div>
 
-        <div className="p-3 rounded-xs border border-slate-300 backdrop-blur-md">
+        <div className="p-3 rounded-xs border border-slate-300">
           <div className="text-[10.5px] font-bold text-slate-700/87 uppercase tracking-wider flex items-center space-x-1">
             <Layers className="w-5 h-5 text-[#429afe] mr-1.75" />
             <span>Attached Deliverables</span>

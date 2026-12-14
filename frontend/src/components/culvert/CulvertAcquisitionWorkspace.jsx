@@ -843,9 +843,9 @@ export default function CulvertAcquisitionWorkspace({
       {/* ====================================================================== */}
       {/* 2-COLUMN WORKSPACE FRAME: LEFT FLOW & TABS + RIGHT FORM INPUTS */}
       {/* ====================================================================== */}
-      <div className="flex flex-col lg:flex-row items-start gap-6">
+      <div className="workspace-split">
         {/* LEFT COLUMN: Unified Flow & Specification Navigation Side Panel */}
-        <aside className="w-full lg:w-80 xl:w-88 shrink-0 lg:sticky lg:top-20 select-none">
+        <aside className="workspace-side-rail select-none">
           <UnifiedSideFlowPanel
             currentStatus={formData.workflow_status || 'DRAFT_FIELD'}
             formData={formData}
@@ -861,7 +861,7 @@ export default function CulvertAcquisitionWorkspace({
         </aside>
 
         {/* RIGHT COLUMN: The Active Tab's Form Inputs Page */}
-        <div className="flex-1 min-w-0 w-full" id="culvert-workspace-form-pane">
+        <div className="workspace-form-pane flex-1 min-w-0 w-full" id="culvert-workspace-form-pane">
           {/* Read-Only Jurisdiction Frozen Placement Banner */}
           {!canEditPlacement && (
             <div className="p-3 rounded-xl flex items-center justify-between text-xs text-amber-700 shadow-xs mb-4">
@@ -915,7 +915,7 @@ export default function CulvertAcquisitionWorkspace({
             <div className="eng-cluster">
               {/* Primary Landmark */}
               <div className="eng-grid-12">
-                <div className="col-span-12 md:col-span-6 eng-field">
+                <div className="col-span-12 eng-field">
                   <label className="eng-label eng-label-required">Culvert Name / Structure Title</label>
                   <input
                     type="text"
@@ -924,45 +924,6 @@ export default function CulvertAcquisitionWorkspace({
                     onChange={e => setFormData({ ...formData, culvert_name: e.target.value })}
                     className="eng-input eng-input-landmark"
                   />
-                </div>
-
-                <div className="col-span-12 md:col-span-6 eng-field">
-                  <label className="eng-label">Road Chainage (Km &amp; Meter)</label>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 items-center">
-                        <div className="chainage chainage-km">
-                          <input
-                            type="number"
-                            step="1"
-                            min="0"
-                            placeholder="e.g. 194"
-                            value={formData.chainage_km !== null && formData.chainage_km !== undefined ? formData.chainage_km : (parseChainageValues(formData.location_chainage_gps_text).km)}
-                            onChange={(e) => handleChainageChange(e.target.value, formData.chainage_m !== null && formData.chainage_m !== undefined ? formData.chainage_m : parseChainageValues(formData.location_chainage_gps_text).m)}
-                            className="eng-input tabular-nums font-mono"
-                          />
-                          <span className="text-[10px] text-slate-500 font-bold uppercase block mb-0.5">Km</span>
-                        </div>
-                        <div className="chainage chainage-m">
-                          <input
-                            type="number"
-                            step="1"
-                            min="0"
-                            max="999"
-                            placeholder="e.g. 210"
-                            value={formData.chainage_m !== null && formData.chainage_m !== undefined ? formData.chainage_m : (parseChainageValues(formData.location_chainage_gps_text).m)}
-                            onChange={(e) => handleChainageChange(formData.chainage_km !== null && formData.chainage_km !== undefined ? formData.chainage_km : parseChainageValues(formData.location_chainage_gps_text).km, e.target.value)}
-                            className="eng-input tabular-nums font-mono"
-                          />
-                          <span className="text-[10px] text-slate-500 font-bold uppercase block mb-0.5">m</span>
-                        </div>
-                        <div className="col-span-2 h-full sm:col-span-1">
-                          <span className="inline-flex items-center ml-1 px-1 py-1.5 bg-blur-3xl rounded-xs border border-sky-200/25 text-sky-800 font-mono text-xs font-bold w-full justify-center">
-                            {formData.location_chainage_lrp_gps || "Ch 0+000"} Km
-                          </span>
-                        </div>
-                      </div>
-                  {/* <span className="text-[10px] font-mono text-sky-800 bg-sky-50 px-2 py-0.5 rounded border border-sky-200 inline-block mt-1">
-                    {formData.location_chainage_lrp_gps || "Ch 0+000"}
-                  </span> */}
                 </div>
               </div>
 
@@ -1052,10 +1013,10 @@ export default function CulvertAcquisitionWorkspace({
               {/* Highway Route */}
               <div className="border-t border-slate-200 pt-3">
                 <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2.5" style={{ fontFamily: 'var(--font-subhead)' }}>
-                  Highway Route & Road Classification
+                  Highway Route & Spatial Chainage
                 </div>
                 <div className="eng-grid-12">
-                  <div className="col-span-12 md:col-span-4 eng-field">
+                  <div className="col-span-12 md:col-span-3 eng-field">
                     <label className="eng-label">b.1) Type of Road</label>
                     <select
                       value={formData.road_type_id || 1}
@@ -1067,7 +1028,7 @@ export default function CulvertAcquisitionWorkspace({
                   </div>
 
                   {formData.road_type_id === 4 && (
-                    <div className="col-span-12 md:col-span-4 eng-field">
+                    <div className="col-span-12 md:col-span-3 eng-field">
                       <label className="eng-label">b.1.1) Road Type Others Name</label>
                       <input
                         type="text"
@@ -1084,14 +1045,14 @@ export default function CulvertAcquisitionWorkspace({
                   )}
 
                   <div className="col-span-12 md:col-span-4 eng-field">
-                    <div className="flex items-center justify-between mb-1">
-                      <label className="eng-label">b.2) Road Number / Code</label>
-                      {currentRoad && (
-                        <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-[#e2ebf5] text-[#0f2d52] font-bold">
-                          {currentRoad.road_type_code === 'N' ? 'National Highway' : currentRoad.road_type_code === 'R' ? 'Regional Highway' : currentRoad.road_type_code === 'Z' ? 'Zilla Road' : 'RHD'}
-                        </span>
-                      )}
-                    </div>
+                      <div className="flex items-center justify-between">
+                        <label className="eng-label">b.2) Road Number / Code</label>
+                        {currentRoad && (
+                          <span className="text-[10px] px-1.5 py-0.2 rounded-xs bg-sky-100 text-sky-800 font-bold">
+                            {currentRoad.road_type_code === 'N' ? 'National Highway' : currentRoad.road_type_code === 'R' ? 'Regional Highway' : currentRoad.road_type_code === 'Z' ? 'Zilla Road' : 'RHD'}
+                          </span>
+                        )}
+                      </div>
                     {!canEditPlacement ? (
                       <div className="eng-input bg-slate-100/90 text-slate-800 font-bold flex items-center border-slate-200 cursor-default select-text">
                         {roadCodeInput || currentRoadNumber || (formData.road_id ? `Road #${formData.road_id}` : '—')}
@@ -1109,7 +1070,7 @@ export default function CulvertAcquisitionWorkspace({
                           }
                           value={roadCodeInput || currentRoadNumber}
                           onChange={(e) => handleRoadCodeInput(e.target.value)}
-                          className="eng-input font-bold text-[#0f2d52] uppercase"
+                          className="eng-input font-bold text-sky-900 uppercase"
                         />
                         <datalist id="culvert-road-codes-list">
                           {filteredRoads.map((r) => (
@@ -1122,7 +1083,7 @@ export default function CulvertAcquisitionWorkspace({
                     )}
                   </div>
 
-                  <div className="col-span-12 md:col-span-4 eng-field">
+                  <div className="col-span-12 md:col-span-8 eng-field">
                     <label className="eng-label">b.3) Name of the Road (Auto-Filled from Official RHD GeoJSON Network)</label>
                     {!canEditPlacement ? (
                       <div className="eng-input bg-slate-100/90 text-slate-800 font-semibold flex items-center border-slate-200 cursor-default select-text">
@@ -1147,6 +1108,44 @@ export default function CulvertAcquisitionWorkspace({
                         </datalist>
                       </div>
                     )}
+                  </div>
+
+                  <div className="col-span-12 md:col-span-8 eng-field">
+                    <label className="eng-label">
+                      b.4) Road Chainage (Km &amp; Meter)
+                    </label>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 items-center">
+                      <div className="chainage chainage-km">
+                        <input
+                          type="number"
+                          step="1"
+                          min="0"
+                          placeholder="e.g. 194"
+                          value={formData.chainage_km !== null && formData.chainage_km !== undefined ? formData.chainage_km : (parseChainageValues(formData.location_chainage_lrp_gps).km)}
+                          onChange={(e) => handleChainageChange(e.target.value, formData.chainage_m !== null && formData.chainage_m !== undefined ? formData.chainage_m : parseChainageValues(formData.location_chainage_lrp_gps).m)}
+                          className="eng-input tabular-nums font-mono"
+                        />
+                        <span className="text-[10px] text-slate-500 font-bold uppercase block mb-0.5">Km</span>
+                      </div>
+                      <div className="chainage chainage-m">
+                        <input
+                          type="number"
+                          step="1"
+                          min="0"
+                          max="999"
+                          placeholder="e.g. 210"
+                          value={formData.chainage_m !== null && formData.chainage_m !== undefined ? formData.chainage_m : (parseChainageValues(formData.location_chainage_lrp_gps).m)}
+                          onChange={(e) => handleChainageChange(formData.chainage_km !== null && formData.chainage_km !== undefined ? formData.chainage_km : parseChainageValues(formData.location_chainage_lrp_gps).km, e.target.value)}
+                          className="eng-input tabular-nums font-mono"
+                        />
+                        <span className="text-[10px] text-slate-500 font-bold uppercase block mb-0.5">m</span>
+                      </div>
+                      <div className="col-span-2 h-full sm:col-span-1">
+                        <span className="inline-flex items-center ml-1 px-1 py-1.5 bg-blur-3xl rounded-xs border border-sky-200/25 text-sky-800 font-mono text-xs font-bold w-full justify-center">
+                          {formData.location_chainage_lrp_gps || "Ch 0+000"}
+                        </span>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -2000,7 +1999,7 @@ export default function CulvertAcquisitionWorkspace({
       </div>
 
       {/* Bottom Command Strip */}
-      <div className="sticky bottom-2 z-30 glass-panel border border-white/80 p-3.5 flex flex-wrap items-center justify-between gap-3 shadow-xl backdrop-blur-md rounded-2xl mb-2">
+      <div className="workspace-action-bar sticky bottom-2 z-30 glass-panel border border-white/80 p-3 sm:p-3.5 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 shadow-xl backdrop-blur-md rounded-2xl mb-2">
         <div className="flex items-center space-x-3 text-xs font-mono">
           <span className="text-slate-600 font-semibold">Active Datum:</span>
           <span className="px-2.5 py-1 bg-white/60 rounded-xs text-[#1c508c] font-bold border border-slate-300">

@@ -93,21 +93,21 @@ def generate_acquisition_excel(item, acq_type: str, audit_logs=None, boreholes=N
         ]
     else:
         t_params = [
-            ("CLV-01", "Culvert Alignment", getattr(item, 'proposed_alignment', 'N/A'), "—"),
-            ("CLV-02", "Proposed Culvert Category", getattr(item, 'proposed_culvert_category', 'N/A'), "—"),
-            ("CLV-03", "Existing Culvert Type", getattr(item, 'existing_culvert_type', 'N/A'), "—"),
-            ("CLV-04", "Existing No. of Vents", getattr(item, 'no_of_vent', 'N/A'), "nos"),
-            ("CLV-05", "Existing Length of Each Vent", getattr(item, 'length_of_each_vent_m', 'N/A'), "meters"),
-            ("CLV-06", "Existing Total Length", getattr(item, 'total_length_m', 'N/A'), "meters"),
-            ("CLV-07", "Existing Clear Height", getattr(item, 'height_m', 'N/A'), "meters"),
-            ("CLV-08", "Existing Clear Width", getattr(item, 'width_m', 'N/A'), "meters"),
-            ("CLV-09", "Proposed Culvert Type", getattr(item, 'proposed_new_sub_type', 'N/A'), "—"),
-            ("CLV-10", "Proposed No. of Vents", getattr(item, 'proposed_no_of_vent', 'N/A'), "nos"),
-            ("CLV-11", "Proposed Vent Length", getattr(item, 'proposed_length_each_vent_m', 'N/A'), "meters"),
-            ("CLV-12", "Proposed Total Length", getattr(item, 'proposed_total_length_m', 'N/A'), "meters"),
-            ("CLV-13", "Proposed Clear Height", getattr(item, 'proposed_clear_height_m', 'N/A'), "meters"),
-            ("CLV-14", "Proposed Clear Width", getattr(item, 'proposed_clear_width_m', 'N/A'), "meters"),
-            ("CLV-15", "Widening Scope", getattr(item, 'proposed_widening_side', 'N/A'), "—")
+            ("Culvert Alignment", getattr(item, 'proposed_alignment', 'N/A'), "—"),
+            ("Proposed Culvert Category", getattr(item, 'proposed_culvert_category', 'N/A'), "—"),
+            ("Existing Culvert Type", getattr(item, 'existing_culvert_type', 'N/A'), "—"),
+            ("Existing No. of Vents", getattr(item, 'no_of_vent', 'N/A'), "nos"),
+            ("Existing Length of Each Vent", getattr(item, 'length_of_each_vent_m', 'N/A'), "meters"),
+            ("Existing Total Length", getattr(item, 'total_length_m', 'N/A'), "meters"),
+            ("Existing Clear Height", getattr(item, 'height_m', 'N/A'), "meters"),
+            ("Existing Clear Width", getattr(item, 'width_m', 'N/A'), "meters"),
+            ("Proposed Culvert Type", getattr(item, 'proposed_new_sub_type', 'N/A'), "—"),
+            ("Proposed No. of Vents", getattr(item, 'proposed_no_of_vent', 'N/A'), "nos"),
+            ("Proposed Vent Length", getattr(item, 'proposed_length_each_vent_m', 'N/A'), "meters"),
+            ("Proposed Total Length", getattr(item, 'proposed_total_length_m', 'N/A'), "meters"),
+            ("Proposed Clear Height", getattr(item, 'proposed_clear_height_m', 'N/A'), "meters"),
+            ("Proposed Clear Width", getattr(item, 'proposed_clear_width_m', 'N/A'), "meters"),
+            ("Widening Scope", getattr(item, 'proposed_widening_side', 'N/A'), "—")
         ]
 
     for p in t_params:

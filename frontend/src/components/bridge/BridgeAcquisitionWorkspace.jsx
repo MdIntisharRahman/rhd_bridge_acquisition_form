@@ -501,7 +501,10 @@ export default function BridgeAcquisitionWorkspace({
     let h = formData.nav_horizontal_clearance_m;
 
     if (formData.nav_clearance_authority === "BIWTA") {
-      if (cls === "Class-I") {
+      if (cls === "Class-S") {
+        v = 20;
+        h = 100;
+      } else if (cls === "Class-I") {
         v = 18.3;
         h = 76.22;
       } else if (cls === "Class-II") {
@@ -634,7 +637,7 @@ export default function BridgeAcquisitionWorkspace({
 
   const handleDeleteAttachment = async (attId) => {
     try {
-      await api.deleteBridgeAttachment(acquisitionId, attId);
+      await api.deleteBridgeAttachment(acquisitionId || formData.id, attId);
       setAttachments(attachments.filter((a) => a.id !== attId));
     } catch (err) {
       alert(`Delete error: ${err.message}`);
@@ -997,9 +1000,9 @@ export default function BridgeAcquisitionWorkspace({
       {/* ====================================================================== */}
       {/* 2-COLUMN WORKSPACE FRAME: LEFT FLOW & TABS + RIGHT FORM INPUTS */}
       {/* ====================================================================== */}
-      <div className="flex flex-col lg:flex-row items-start gap-6">
+      <div className="workspace-split">
         {/* LEFT COLUMN: Unified Flow & Specification Navigation Side Panel */}
-        <aside className="w-full lg:w-80 xl:w-88 shrink-0 lg:sticky lg:top-20 select-none">
+        <aside className="workspace-side-rail select-none">
           <UnifiedSideFlowPanel
             currentStatus={formData.workflow_status || "DRAFT_FIELD"}
             formData={formData}
@@ -1015,7 +1018,7 @@ export default function BridgeAcquisitionWorkspace({
         </aside>
 
         {/* RIGHT COLUMN: The Active Tab's Form Inputs Page */}
-        <div className="flex-1 min-w-0 w-full" id="workspace-form-pane">
+        <div className="workspace-form-pane flex-1 min-w-0 w-full" id="workspace-form-pane">
           {/* Read-Only Jurisdiction Frozen Placement Banner */}
           {!canEditPlacement && (
             <div className="p-3 rounded-xs flex items-center justify-between text-xs text-amber-700 shadow-xs mb-4">
@@ -1416,7 +1419,7 @@ export default function BridgeAcquisitionWorkspace({
                     )}
 
                     <div className="col-span-12 md:col-span-4 eng-field">
-                      <div className="flex items-center justify-between mb-1">
+                      <div className="flex items-center justify-between">
                         <label className="eng-label">2) Road Number / Code</label>
                         {currentRoad && (
                           <span className="text-[10px] px-1.5 py-0.2 rounded-xs bg-sky-100 text-sky-800 font-bold">
@@ -1481,24 +1484,6 @@ export default function BridgeAcquisitionWorkspace({
                           </datalist>
                         </div>
                       )}
-                    </div>
-
-                    <div className="col-span-12 md:col-span-4 eng-field">
-                      <label className="eng-label">
-                        4) Road Link with Link No
-                      </label>
-                      <input
-                        type="text"
-                        placeholder="e.g. N1-Link-04"
-                        value={formData.road_link_name_no || ""}
-                        onChange={(e) =>
-                          setFormData({
-                            ...formData,
-                            road_link_name_no: e.target.value,
-                          })
-                        }
-                        className="eng-input"
-                      />
                     </div>
 
                     <div className="col-span-12 md:col-span-8 eng-field">
@@ -1636,7 +1621,7 @@ export default function BridgeAcquisitionWorkspace({
                   >
                     Clearance Authority:
                   </span>
-                  {["BIWTA", "BWDB", "Local", "Railway", "Others"].map(
+                  {["BIWTA", "BWDB", "Local", "Railway"].map(
                     (auth) => (
                       <label
                         key={auth}
@@ -1663,8 +1648,9 @@ export default function BridgeAcquisitionWorkspace({
                     >
                       BIWTA Navigation Class Selector:
                     </span>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                    <div className="biwta-grid text-xs">
                       {[
+                        { cls: "Class-S", v: "20m", h: "100m" },
                         { cls: "Class-I", v: "18.30m", h: "76.22m" },
                         { cls: "Class-II", v: "12.20m", h: "76.22m" },
                         { cls: "Class-III", v: "7.62m", h: "30.48m" },
@@ -1689,7 +1675,7 @@ export default function BridgeAcquisitionWorkspace({
                 )}
 
                 {formData.nav_clearance_authority === "Railway" && (
-                  <div className="p-3 bg-white/40 border border-white/60 rounded-xl space-y-2 backdrop-blur-xs">
+                  <div className="p-3 bg-white/40 border border-white/60 rounded-xs space-y-2 backdrop-blur-xs">
                     <span
                       className="font-bold text-[#112047] block text-xs"
                       style={{ fontFamily: "var(--font-subhead)" }}
@@ -1699,7 +1685,7 @@ export default function BridgeAcquisitionWorkspace({
                     <button
                       type="button"
                       onClick={() => handleNavClassChange("General")}
-                      className="p-2 rounded-xl bg-[#112047] hover:bg-[#112047] text-white text-xs cursor-pointer transition-all shadow-xs"
+                      className="p-2 rounded-xs bg-[#112047] hover:bg-[#112047] text-white text-xs cursor-pointer transition-all shadow-xs"
                       style={{ fontFamily: "var(--font-ui)" }}
                     >
                       Railway General Standard (V: 7.25m, H: 30.50m)
@@ -1959,6 +1945,113 @@ export default function BridgeAcquisitionWorkspace({
                       <option value="Yes">Yes (Attachment Required)</option>
                     </select>
                   </div>
+
+                  {formData.has_existing_foundation_utility_layout === "Yes" && (
+                    <div className="col-span-12 border-t border-[#cadbe7] pt-3.5 space-y-2.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <FileText className="w-4 h-4 text-[#1c508c]" />
+                          <span className="text-xs font-bold text-[#112047]">
+                            12.1) Foundation Layout &amp; Utilities Sketch Upload
+                          </span>
+                        </div>
+                        <span className="text-[11px] font-mono text-slate-500">
+                          Accepted: PDF, DWG, DXF, PNG, JPG, WEBP
+                        </span>
+                      </div>
+
+                      {canEditPlacement && (
+                        <label
+                          onDragOver={(e) => e.preventDefault()}
+                          onDrop={(e) => {
+                            e.preventDefault();
+                            const droppedFile = e.dataTransfer?.files?.[0];
+                            if (droppedFile) {
+                              handleFileUpload("foundation_layout", droppedFile);
+                            }
+                          }}
+                          className="w-full flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-4 rounded-md border border-dashed border-[#3699c2] bg-[#e7f0f5]/60 hover:bg-[#e7f0f5] transition-colors cursor-pointer"
+                        >
+                          <div className="flex items-center gap-3">
+                            <Upload className="w-5 h-5 text-[#1c508c] shrink-0" />
+                            <div className="text-left">
+                              <div className="text-xs font-semibold text-[#112047]">
+                                {uploadingSlot === "foundation_layout"
+                                  ? "Uploading foundation layout sketch..."
+                                  : "Drop foundation layout sketch here or click to browse"}
+                              </div>
+                              <div className="text-[11px] text-slate-600">
+                                Upload existing foundation plan, pile/well layout, or underground utility sketch.
+                              </div>
+                            </div>
+                          </div>
+                          <span className="px-3 py-1.5 rounded-md bg-[#1c508c] text-white text-xs font-semibold shrink-0">
+                            {uploadingSlot === "foundation_layout" ? "Uploading..." : "Select Sketch"}
+                          </span>
+                          <input
+                            type="file"
+                            accept=".pdf,.dwg,.dxf,.png,.jpg,.jpeg,.webp"
+                            disabled={uploadingSlot === "foundation_layout"}
+                            onChange={(e) => {
+                              if (e.target.files?.[0]) {
+                                handleFileUpload("foundation_layout", e.target.files[0]);
+                                e.target.value = "";
+                              }
+                            }}
+                            className="hidden"
+                          />
+                        </label>
+                      )}
+
+                      <div className="space-y-1.5 text-xs">
+                        {attachments.filter((a) => a.slot_code === "foundation_layout").length === 0 ? (
+                          <div className="text-[11px] text-slate-500 italic py-0.5">
+                            No foundation layout sketch attached yet.
+                          </div>
+                        ) : (
+                          attachments
+                            .filter((a) => a.slot_code === "foundation_layout")
+                            .map((a) => (
+                              <div
+                                key={a.id}
+                                className="flex items-center justify-between gap-3 py-1.5 px-2.5 border-b border-slate-200/80 bg-white/60"
+                              >
+                                <a
+                                  href={api.getAttachmentDownloadUrl(a.id)}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="truncate text-[#1c508c] hover:underline font-medium flex items-center gap-1.5"
+                                  title="Click to view/download"
+                                >
+                                  <FileCheck className="w-3.5 h-3.5 text-[#1e7e61] shrink-0" />
+                                  <span className="truncate">{a.file_name}</span>
+                                </a>
+                                <div className="flex items-center gap-2 shrink-0">
+                                  <a
+                                    href={api.getAttachmentDownloadUrl(a.id)}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="px-2 py-0.5 text-[11px] font-medium text-[#1c508c] bg-[#e7f0f5] rounded border border-[#3699c2]/40 hover:bg-[#95d4e5]/30"
+                                  >
+                                    View
+                                  </a>
+                                  {canEditPlacement && (
+                                    <button
+                                      type="button"
+                                      onClick={() => handleDeleteAttachment(a.id)}
+                                      className="text-red-600 font-bold hover:text-red-800 cursor-pointer px-1"
+                                      title="Delete attachment"
+                                    >
+                                      ?
+                                    </button>
+                                  )}
+                                </div>
+                              </div>
+                            ))
+                        )}
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -1981,7 +2074,7 @@ export default function BridgeAcquisitionWorkspace({
                   Datum: in m {datum}
                 </span>
               </div>
-              <div className="p-7 grid grid-cols-1 md:grid-cols-3 gap-5 text-xs">
+              <div className="p-4 sm:p-6 lg:p-7 grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 text-xs">
                 <div>
                   <label className="block text-slate-700 font-medium mb-1">
                     13) Highest Flood Level (HFL)
@@ -2140,10 +2233,10 @@ export default function BridgeAcquisitionWorkspace({
 
                 <div>
                   <label className="block text-slate-700 font-medium mb-1">
-                    17) Survey Date (DD/MM/YYYY)
+                    17) Survey Date (dd/mm/yyyy)
                   </label>
                   <input
-                    type="text"
+                    type="date"
                     placeholder="15/10/2026"
                     value={formData.survey_date || ""}
                     onChange={(e) =>
@@ -2619,11 +2712,11 @@ export default function BridgeAcquisitionWorkspace({
               <div className="eng-section-header accent-blue">
                 <span>Engineering Reports & Survey Cross-Section Drawings</span>
               </div>
-              <div className="p-7 grid grid-cols-1 md:grid-cols-2 gap-5 text-xs">
+              <div className="p-4 sm:p-6 lg:p-7 grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 text-xs">
                 {/* Field 23: Soil report with sign/seal */}
                 <div className="p-3.5 rounded-xs space-y-2">
                   <div className="font-bold text-[#112047]">
-                    23) Soil Investigation Report (Signed &amp; Sealed by EE)
+                    23) Soil Investigation Report (PDF)
                   </div>
                   {canEditPlacement && (
                     <label className="px-3 py-1.5 rounded-xs bg-[#112047] hover:bg-[#112047] text-white text-xs font-semibold inline-flex items-center space-x-1.5 cursor-pointer shadow-xs transition-all">
@@ -2673,6 +2766,73 @@ export default function BridgeAcquisitionWorkspace({
                             </a>
                             {canEditPlacement && (
                               <button
+                                onClick={() => handleDeleteAttachment(a.id)}
+                                className="text-red-600 font-bold hover:text-red-800 cursor-pointer"
+                                title="Delete attachment"
+                              >
+                                ✕
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                  </div>
+                </div>
+
+                {/* Field 23.1: Borelogs (Signed & Sealed by EE) */}
+                <div className="p-3.5 rounded-xs space-y-2">
+                  <div className="font-bold text-[#112047]">
+                    23.1) Borelogs (Signed &amp; Sealed by EE)
+                  </div>
+                  {canEditPlacement && (
+                    <label className="px-3 py-1.5 rounded-xs bg-[#112047] hover:bg-[#112047] text-white text-xs font-semibold inline-flex items-center space-x-1.5 cursor-pointer shadow-xs transition-all">
+                      <Upload className="w-3.5 h-3.5 text-cyan-300" />
+                      <span>{uploadingSlot === "borelog" ? "Uploading..." : "Upload Signed Borelogs"}</span>
+                      <input
+                        type="file"
+                        accept=".pdf,.png,.jpg,.jpeg,.webp"
+                        onChange={(e) => {
+                          if (e.target.files[0]) {
+                            handleFileUpload("borelog", e.target.files[0]);
+                            e.target.value = "";
+                          }
+                        }}
+                        className="hidden"
+                      />
+                    </label>
+                  )}
+                  <div className="space-y-1 text-[11px]">
+                    {attachments.filter((a) => a.slot_code === "borelog").length === 0 && (
+                      <div className="text-[11px] text-slate-500 italic py-1">No signed borelog document attached.</div>
+                    )}
+                    {attachments
+                      .filter((a) => a.slot_code === "borelog")
+                      .map((a) => (
+                        <div
+                          key={a.id}
+                          className="flex justify-between items-center text-slate-800 bg-white/60 backdrop-blur-xs p-1.5 rounded-lg border border-white/80"
+                        >
+                          <a
+                            href={api.getAttachmentDownloadUrl(a.id)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="truncate max-w-[200px] text-sky-700 hover:underline font-medium"
+                            title="Click to view/download"
+                          >
+                            {a.file_name}
+                          </a>
+                          <div className="flex items-center space-x-1.5">
+                            <a
+                              href={api.getAttachmentDownloadUrl(a.id)}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="px-1.5 py-0.5 text-[10px] text-sky-700 bg-sky-50 rounded border border-sky-200"
+                            >
+                              View
+                            </a>
+                            {canEditPlacement && (
+                              <button
+                                type="button"
                                 onClick={() => handleDeleteAttachment(a.id)}
                                 className="text-red-600 font-bold hover:text-red-800 cursor-pointer"
                                 title="Delete attachment"
@@ -3000,7 +3160,7 @@ export default function BridgeAcquisitionWorkspace({
           </div>
 
           {/* Persistent Bottom Command Strip */}
-          <div className="sticky bottom-2 z-30 glass-panel border border-white/80 p-3.5 flex flex-wrap items-center justify-between gap-3 shadow-xl backdrop-blur-md rounded-xl mb-2">
+          <div className="workspace-action-bar sticky bottom-2 z-30 glass-panel border border-white/80 p-3 sm:p-3.5 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 shadow-xl backdrop-blur-md rounded-xl mb-2">
             <div className="flex items-center space-x-3 text-xs font-mono">
               <span className="text-slate-600 font-semibold">
                 Active Datum:

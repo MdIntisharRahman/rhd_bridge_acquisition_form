@@ -19,7 +19,14 @@ export default function App() {
   const [selectedAcquisitionId, setSelectedAcquisitionId] = useState(null);
   const [returnModalItem, setReturnModalItem] = useState(null);
   const [initializing, setInitializing] = useState(true);
+  const [isDesktop, setIsDesktop] = useState(() => {
+    if (typeof window === 'undefined') return true;
+    return window.matchMedia('(min-width: 1024px)').matches;
+  });
   const [sidebarOpen, setSidebarOpen] = useState(() => {
+    if (typeof window !== 'undefined' && !window.matchMedia('(min-width: 1024px)').matches) {
+      return false;
+    }
     return localStorage.getItem('rhd_sidebar_open') !== 'false';
   });
   const [backdropMode, setBackdropMode] = useState(() => {
@@ -29,7 +36,9 @@ export default function App() {
   const toggleSidebar = () => {
     setSidebarOpen(prev => {
       const next = !prev;
-      localStorage.setItem('rhd_sidebar_open', String(next));
+      if (isDesktop) {
+        localStorage.setItem('rhd_sidebar_open', String(next));
+      }
       return next;
     });
   };
@@ -40,13 +49,29 @@ export default function App() {
   };
 
   useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const handleViewportChange = (e) => {
+      setIsDesktop(e.matches);
+      if (!e.matches) {
+        setSidebarOpen(false);
+      } else {
+        setSidebarOpen(localStorage.getItem('rhd_sidebar_open') !== 'false');
+      }
+    };
+    mq.addEventListener('change', handleViewportChange);
+    return () => mq.removeEventListener('change', handleViewportChange);
+  }, []);
+
+  useEffect(() => {
     initAuth();
 
-    // Ctrl+B Keyboard Shortcut to Toggle Sidebar
+    // Ctrl+B Keyboard Shortcut to Toggle Sidebar, Escape to close mobile drawer
     const handleKeyDown = (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') {
         e.preventDefault();
         toggleSidebar();
+      } else if (e.key === 'Escape' && !window.matchMedia('(min-width: 1024px)').matches) {
+        setSidebarOpen(false);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -174,11 +199,24 @@ export default function App() {
       />
 
       {/* Main Workspace Frame */}
-      <div className="flex-1 flex overflow-hidden relative z-10">
-        {/* Collapsible Technical Sidebar */}
-        <div 
-          className={`transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] shrink-0 z-20 overflow-hidden flex flex-col ${
-            sidebarOpen ? 'w-64 opacity-100' : 'w-0 opacity-0 pointer-events-none'
+      <div className="flex-1 flex overflow-hidden relative z-10 min-h-0">
+        {/* Mobile / Tablet Slide-Over Backdrop Scrim */}
+        {!isDesktop && sidebarOpen && (
+          <div
+            className="fixed inset-0 top-16 bg-[#112047]/35 backdrop-blur-[2px] z-30 lg:hidden transition-opacity duration-200"
+            onClick={() => setSidebarOpen(false)}
+            aria-hidden="true"
+          />
+        )}
+
+        {/* Responsive Technical Sidebar: Drawer on <1024px, Collapsible Push Rail on >=1024px */}
+        <div
+          className={`transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] shrink-0 overflow-hidden flex flex-col ${
+            isDesktop
+              ? `relative z-20 ${sidebarOpen ? 'w-64 opacity-100' : 'w-0 opacity-0 pointer-events-none'}`
+              : `fixed top-16 bottom-0 left-0 z-40 w-[min(17.5rem,85vw)] shadow-2xl ${
+                  sidebarOpen ? 'translate-x-0 opacity-100' : '-translate-x-full opacity-0 pointer-events-none'
+                }`
           }`}
         >
           <TechnicalSidebar
@@ -187,15 +225,19 @@ export default function App() {
               setActiveView(view);
               if (view === 'new_bridge') openBridgeWorkspace(null);
               if (view === 'new_culvert') openCulvertWorkspace(null);
+              if (!isDesktop) setSidebarOpen(false);
             }}
             currentUser={currentUser}
             onClose={toggleSidebar}
           />
         </div>
 
-        {/* Content Pane */}
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
-          <div className="max-w-7xl mx-auto view-appear" key={activeView}>
+        {/* Content Pane (Container Query Root for Sidebar Open/Close Adaptation) */}
+        <main
+          className="main-stage-container flex-1 min-w-0 overflow-y-auto px-3 py-4 sm:px-5 sm:py-5 lg:px-6 lg:py-6 xl:px-8"
+          data-sidebar={sidebarOpen && isDesktop ? 'open' : 'closed'}
+        >
+          <div className="max-w-[1440px] mx-auto view-appear" key={activeView}>
             {activeView === 'dashboard' && renderDashboard()}
             {activeView === 'bridges' && (
               <BridgeRegistry
