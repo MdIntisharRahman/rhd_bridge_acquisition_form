@@ -120,7 +120,7 @@ Arguments for `start.py`:
 
 ## 🌐 Production Deployment (VPS / Headless Server)
 
-The application runs in production on VPS host `62.171.150.194`:
+The application runs in production on the designated RHD VPS host:
 
 ```bash
 # Pull latest updates
