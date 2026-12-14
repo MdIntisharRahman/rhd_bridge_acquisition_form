@@ -218,18 +218,18 @@ export default function ReviewerWorkbenchDashboard({ currentUser, onOpenBridge, 
                     <span className="font-bold text-[#001139] text-sm" style={{ fontFamily: 'var(--font-display)' }}>
                       {item.bridge_name || item.culvert_name || 'Proposed Structure'}
                     </span>
-                    <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase border ${
+                    <span className={`text-[10px] px-2 py-0.5 rounded-xs font-bold uppercase border ${
                       item.type === 'CULVERT' 
                         ? 'bg-[#8e4b7b]/15 text-[#7a3869] border-[#8e4b7b]/30' 
                         : 'bg-[#034081]/10 text-[#034081] border-[#034081]/25'
                     }`}>
                       {item.type}
                     </span>
-                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-sky-50 text-sky-800 font-bold border border-sky-200">
+                    <span className="text-[10px] px-2 py-0.5 rounded-xs bg-sky-50 text-sky-800 font-bold border border-sky-200">
                       {item.workflow_status.replace(/_/g, ' ')}
                     </span>
                     {item.zone_name && (
-                      <span className="text-[10px] px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 font-semibold border border-emerald-200 flex items-center space-x-1">
+                      <span className="text-[10px] px-2 py-0.5 rounded-xs bg-emerald-50 text-emerald-800 font-semibold border border-emerald-200 flex items-center space-x-1">
                         <MapPin className="w-2.5 h-2.5" />
                         <span>{item.zone_name}</span>
                       </span>
