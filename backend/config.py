@@ -42,7 +42,7 @@ class Settings(BaseSettings):
     PORT: int = int(os.getenv("PORT", "8787"))
     
     # Security & Hardening Controls
-    ENABLE_ROLE_SWITCHER: bool = os.getenv("ENABLE_ROLE_SWITCHER", "true").lower() in ("true", "1")
+    ENABLE_ROLE_SWITCHER: bool = os.getenv("ENABLE_ROLE_SWITCHER", "false").lower() in ("true", "1")
     MAX_UPLOAD_SIZE_BYTES: int = int(os.getenv("MAX_UPLOAD_SIZE_BYTES", str(25 * 1024 * 1024)))  # 25 MB
     ALLOWED_EXTENSIONS: Set[str] = {
         ".pdf", ".dwg", ".dxf", ".xlsx", ".xls", ".csv",

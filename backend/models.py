@@ -451,3 +451,20 @@ class BackgroundTask(Base):
     error_message = Column(Text, nullable=True)
 
     triggered_by = relationship("User", foreign_keys=[triggered_by_id])
+
+
+class PasswordChangeRequest(Base):
+    __tablename__ = "password_change_requests"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False)
+    requested_password_hash = Column(String(255), nullable=False)  # Always bcrypt hashed; never plaintext
+    reason = Column(Text, nullable=True)
+    status = Column(String(20), index=True, default="PENDING", nullable=False)  # PENDING, APPROVED, REJECTED
+    reviewed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    review_note = Column(Text, nullable=True)
+    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+    reviewed_at = Column(DateTime, nullable=True)
+
+    user = relationship("User", foreign_keys=[user_id])
+    reviewed_by = relationship("User", foreign_keys=[reviewed_by_id])

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { api, getStoredUser, getStoredToken } from './services/api';
+import { api, getStoredToken, setStoredUser } from './services/api';
+import LoginScreen from './components/auth/LoginScreen';
 import TopCommandBar from './components/layout/TopCommandBar';
 import TechnicalSidebar from './components/layout/TechnicalSidebar';
 import FieldDivisionDashboard from './components/dashboard/FieldDivisionDashboard';
@@ -80,33 +81,32 @@ export default function App() {
 
   const initAuth = async () => {
     try {
-      const stored = getStoredUser();
       const token = getStoredToken();
-      if (stored && token) {
-        setCurrentUser(stored);
+      if (token) {
+        const freshUser = await api.getCurrentUser();
+        setStoredUser(freshUser);
+        setCurrentUser(freshUser);
       } else {
-        // Auto authenticate as default Field SAE demo account
-        const res = await api.switchRole('FIELD_SAE');
-        setCurrentUser(res.user);
+        setCurrentUser(null);
       }
     } catch (err) {
-      console.warn("Initial authentication fallback:", err);
-      // Fallback mock user if backend is spinning up
-      setCurrentUser({
-        id: 3,
-        username: 'field_sae',
-        full_name: 'Md. Tareq Hasan',
-        role: 'FIELD_SAE',
-        designation: 'Sub-Assistant Engineer, Dhaka Road Division'
-      });
+      console.warn("Session validation failed; sign-in required:", err);
+      api.logout();
+      setCurrentUser(null);
     } finally {
       setInitializing(false);
     }
   };
 
-  const handleRoleSwitched = (user) => {
+  const handleLoginSuccess = (user) => {
     setCurrentUser(user);
-    // Return to appropriate dashboard
+    setActiveView('dashboard');
+    setSelectedAcquisitionId(null);
+  };
+
+  const handleLogout = () => {
+    api.logout();
+    setCurrentUser(null);
     setActiveView('dashboard');
     setSelectedAcquisitionId(null);
   };
@@ -174,6 +174,10 @@ export default function App() {
     );
   }
 
+  if (!currentUser) {
+    return <LoginScreen onLoginSuccess={handleLoginSuccess} />;
+  }
+
   return (
     <div 
       className="min-h-screen flex flex-col text-[#00225a] font-sans relative overflow-x-hidden"
@@ -191,7 +195,7 @@ export default function App() {
       {/* Top Precision Command Bar with Sidebar & Backdrop Toggles */}
       <TopCommandBar
         currentUser={currentUser}
-        onRoleSwitched={handleRoleSwitched}
+        onLogout={handleLogout}
         sidebarOpen={sidebarOpen}
         onToggleSidebar={toggleSidebar}
         backdropMode={backdropMode}

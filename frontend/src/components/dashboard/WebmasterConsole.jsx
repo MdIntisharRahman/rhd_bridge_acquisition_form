@@ -8,7 +8,11 @@ import {
   Layers, 
   Check, 
   AlertCircle,
-  FileText
+  FileText,
+  KeyRound,
+  Search,
+  CheckCircle2,
+  XCircle
 } from 'lucide-react';
 import { api } from '../../services/api';
 
@@ -17,6 +21,14 @@ export default function WebmasterConsole({ currentUser }) {
   const [zones, setZones] = useState([]);
   const [roads, setRoads] = useState([]);
   const [users, setUsers] = useState([]);
+  const [passwordRequests, setPasswordRequests] = useState([]);
+  const [userSearch, setUserSearch] = useState('');
+  const [resetTarget, setResetTarget] = useState(null);
+  const [resetPwd, setResetPwd] = useState('');
+  const [resetConfirm, setResetConfirm] = useState('');
+  const [resetNote, setResetNote] = useState('');
+  const [resetting, setResetting] = useState(false);
+  const [reviewingId, setReviewingId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [msg, setMsg] = useState(null);
 
@@ -33,14 +45,16 @@ export default function WebmasterConsole({ currentUser }) {
   const loadData = async () => {
     try {
       setLoading(true);
-      const [z, r, u] = await Promise.all([
+      const [z, r, u, pr] = await Promise.all([
         api.getZones(),
         api.getRoads(),
-        api.getUsers()
+        api.getUsers(),
+        api.getPasswordChangeRequests().catch(() => [])
       ]);
       setZones(z);
       setRoads(r);
       setUsers(u);
+      setPasswordRequests(pr || []);
     } catch (err) {
       console.error(err);
       setMsg({ type: 'error', text: err.message });
@@ -48,6 +62,65 @@ export default function WebmasterConsole({ currentUser }) {
       setLoading(false);
     }
   };
+
+  const handleReviewPasswordRequest = async (reqItem, action) => {
+    const note = window.prompt(
+      `${action === 'APPROVE' ? 'Approve' : 'Reject'} password change for @${reqItem.username}?\nOptional note:`,
+      ''
+    );
+    if (note === null) return;
+    try {
+      setReviewingId(reqItem.id);
+      const res = await api.reviewPasswordChangeRequest(reqItem.id, action, note);
+      setMsg({ type: 'success', text: res.message });
+      await loadData();
+    } catch (err) {
+      setMsg({ type: 'error', text: err.message });
+    } finally {
+      setReviewingId(null);
+    }
+  };
+
+  const handleDirectPasswordReset = async (e) => {
+    e.preventDefault();
+    if (!resetTarget) return;
+    if (resetPwd.length < 8) {
+      setMsg({ type: 'error', text: 'New password must be at least 8 characters in length.' });
+      return;
+    }
+    if (resetPwd !== resetConfirm) {
+      setMsg({ type: 'error', text: 'New password and confirmation do not match.' });
+      return;
+    }
+    try {
+      setResetting(true);
+      const res = await api.resetUserPassword(resetTarget.id, resetPwd, resetNote);
+      setMsg({ type: 'success', text: res.message });
+      setResetTarget(null);
+      setResetPwd('');
+      setResetConfirm('');
+      setResetNote('');
+      await loadData();
+    } catch (err) {
+      setMsg({ type: 'error', text: err.message });
+    } finally {
+      setResetting(false);
+    }
+  };
+
+  const pendingPasswordRequests = passwordRequests.filter((r) => r.status === 'PENDING');
+  const filteredUsers = users.filter((u) => {
+    const q = userSearch.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      (u.username || '').toLowerCase().includes(q) ||
+      (u.full_name || '').toLowerCase().includes(q) ||
+      (u.role || '').toLowerCase().includes(q) ||
+      (u.designation || '').toLowerCase().includes(q) ||
+      (u.office_division_name || '').toLowerCase().includes(q) ||
+      (u.email || '').toLowerCase().includes(q)
+    );
+  });
 
   const handleExportJSON = async () => {
     try {
@@ -168,7 +241,12 @@ export default function WebmasterConsole({ currentUser }) {
           }`}
         >
           <Users className="w-3.5 h-3.5 text-[#01c1f2]" />
-          <span>[TAB-02] USER & OFFICE POSTINGS ({users.length} Users)</span>
+          <span>[TAB-02] USER &amp; OFFICE POSTINGS ({users.length} Users)</span>
+          {pendingPasswordRequests.length > 0 && (
+            <span className="ml-1.5 px-1.5 py-0.5 rounded-xs bg-amber-500 text-white text-[10px] font-bold">
+              {pendingPasswordRequests.length} Pending
+            </span>
+          )}
         </button>
       </div>
 
@@ -241,64 +319,275 @@ export default function WebmasterConsole({ currentUser }) {
         </div>
       )}
 
-      {/* Tab 2: Users */}
+      {/* Tab 2: Users & Password Governance */}
       {activeTab === 'users' && (
         <div className="space-y-4">
-          <div className="flex justify-between items-center">
+          {/* Password Change Approval Queue */}
+          <div className="eng-panel">
+            <div className="eng-section-header accent-blue flex items-center justify-between">
+              <span className="flex items-center gap-2">
+                <KeyRound className="w-3.5 h-3.5 text-[#1c508c]" />
+                <span>Password Change Approval Queue</span>
+              </span>
+              <span className="font-mono text-xs font-bold text-[#112047]">
+                {pendingPasswordRequests.length} Pending / {passwordRequests.length} Total
+              </span>
+            </div>
+            <div className="overflow-x-auto p-1">
+              {passwordRequests.length === 0 ? (
+                <div className="p-4 text-xs text-slate-500 italic text-center">
+                  No password change requests submitted yet.
+                </div>
+              ) : (
+                <table className="w-full text-xs text-left">
+                  <thead className="bg-white/60 backdrop-blur-md font-mono text-[11px] uppercase border-b border-white/60 text-[#00225a]">
+                    <tr>
+                      <th className="p-2 border-r border-white/60">User</th>
+                      <th className="p-2 border-r border-white/60">Role &amp; Division</th>
+                      <th className="p-2 border-r border-white/60">Reason</th>
+                      <th className="p-2 border-r border-white/60">Status</th>
+                      <th className="p-2">Governance Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-white/40">
+                    {passwordRequests.map((reqItem) => (
+                      <tr key={reqItem.id} className="hover:bg-white/40 transition-colors">
+                        <td className="p-2 border-r border-white/40">
+                          <div className="font-mono font-bold text-[#112047]">@{reqItem.username}</div>
+                          <div className="text-[11px] text-slate-700">{reqItem.full_name}</div>
+                        </td>
+                        <td className="p-2 border-r border-white/40">
+                          <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-xs bg-[#e7f0f5] text-[#112047] border border-[#cadbe7]">
+                            {reqItem.role}
+                          </span>
+                          {reqItem.office_division_name && (
+                            <div className="text-[11px] text-slate-600 mt-0.5">{reqItem.office_division_name}</div>
+                          )}
+                        </td>
+                        <td className="p-2 border-r border-white/40 text-slate-700 max-w-xs">
+                          <div>{reqItem.reason || '—'}</div>
+                          {reqItem.review_note && (
+                            <div className="text-[10px] text-slate-500 mt-0.5">Note: {reqItem.review_note}</div>
+                          )}
+                        </td>
+                        <td className="p-2 border-r border-white/40">
+                          <span
+                            className={`px-2 py-0.5 text-[10px] font-bold rounded-xs border ${
+                              reqItem.status === 'PENDING'
+                                ? 'bg-amber-50 text-amber-800 border-amber-300'
+                                : reqItem.status === 'APPROVED'
+                                ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
+                                : 'bg-rose-50 text-rose-800 border-rose-300'
+                            }`}
+                          >
+                            {reqItem.status}
+                          </span>
+                        </td>
+                        <td className="p-2">
+                          {reqItem.status === 'PENDING' ? (
+                            <div className="flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                disabled={reviewingId === reqItem.id}
+                                onClick={() => handleReviewPasswordRequest(reqItem, 'APPROVE')}
+                                className="px-2.5 py-1 rounded-xs bg-[#1e7e61] hover:bg-[#16624b] text-white font-bold text-[11px] inline-flex items-center gap-1 cursor-pointer disabled:opacity-60"
+                              >
+                                <CheckCircle2 className="w-3 h-3" />
+                                <span>Approve</span>
+                              </button>
+                              <button
+                                type="button"
+                                disabled={reviewingId === reqItem.id}
+                                onClick={() => handleReviewPasswordRequest(reqItem, 'REJECT')}
+                                className="px-2.5 py-1 rounded-xs bg-rose-600 hover:bg-rose-700 text-white font-bold text-[11px] inline-flex items-center gap-1 cursor-pointer disabled:opacity-60"
+                              >
+                                <XCircle className="w-3 h-3" />
+                                <span>Reject</span>
+                              </button>
+                            </div>
+                          ) : (
+                            <span className="text-[11px] text-slate-500">
+                              {reqItem.reviewed_by_name ? `By ${reqItem.reviewed_by_name}` : 'Resolved'}
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap justify-between items-center gap-3">
             <h3 className="font-bold text-sm text-[#001139]">
               Active Institutional User Accounts (Strict Singleton Supreme Enforced)
             </h3>
-            <button
-              onClick={() => setShowAddUser(true)}
-              className="px-3 py-1.5 rounded-xl bg-[#00225a] hover:bg-[#034081] text-white font-mono text-xs flex items-center space-x-1.5 shadow-xs transition-all cursor-pointer"
-            >
-              <Plus className="w-3.5 h-3.5 text-cyan-300" />
-              <span>Add User</span>
-            </button>
+            <div className="flex items-center gap-2">
+              <div className="relative">
+                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  placeholder="Search username, division, role..."
+                  value={userSearch}
+                  onChange={(e) => setUserSearch(e.target.value)}
+                  className="eng-input !pl-8 !py-1.5 text-xs w-56 sm:w-64"
+                />
+              </div>
+              <button
+                onClick={() => setShowAddUser(true)}
+                className="px-3 py-1.5 rounded-xs bg-[#112047] hover:bg-[#1c508c] text-white font-mono text-xs flex items-center space-x-1.5 shadow-xs transition-all cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5 text-[#95d4e5]" />
+                <span>Add User</span>
+              </button>
+            </div>
           </div>
 
           <div className="eng-panel">
             <div className="eng-section-header accent-teal flex items-center justify-between">
               <span>Authorized System Accounts</span>
-              <span className="font-mono text-xs font-bold text-[#034081]">{users.length} Users</span>
+              <span className="font-mono text-xs font-bold text-[#034081]">
+                Showing {filteredUsers.length} of {users.length} Users
+              </span>
             </div>
-            <div className="max-h-80 overflow-y-auto p-1">
+            <div className="max-h-96 overflow-auto p-1">
               <table className="w-full text-xs text-left">
-                <thead className="bg-white/60 backdrop-blur-md font-mono text-[11px] uppercase border-b border-white/60 sticky top-0 text-[#00225a]">
+                <thead className="bg-white/80 backdrop-blur-md font-mono text-[11px] uppercase border-b border-white/60 sticky top-0 text-[#00225a]">
                   <tr>
                     <th className="p-2 border-r border-white/60">Username</th>
                     <th className="p-2 border-r border-white/60">Full Name</th>
                     <th className="p-2 border-r border-white/60">Governance Role</th>
-                    <th className="p-2 border-r border-white/60">Official Designation</th>
+                    <th className="p-2 border-r border-white/60">Division / Designation</th>
                     <th className="p-2 border-r border-white/60">Email</th>
-                    <th className="p-2">Status</th>
+                    <th className="p-2 border-r border-white/60">Status</th>
+                    <th className="p-2">Credentials</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-white/40 font-mono">
-                  {users.map((u) => (
-                    <tr key={u.id} className="hover:bg-white/40 transition-colors">
-                      <td className="p-2 font-bold text-[#001139] border-r border-white/40">{u.username}</td>
-                      <td className="p-2 font-sans font-medium border-r border-white/40 text-slate-800">{u.full_name}</td>
-                      <td className="p-2 border-r border-white/40">
-                        <span className={`px-2 py-0.5 text-[10px] font-bold rounded-md ${
-                          u.role === 'SUPREME' ? 'bg-purple-100 text-purple-900 border border-purple-300' :
-                          u.role === 'WEBMASTER' ? 'bg-cyan-100 text-cyan-900 border border-cyan-300' :
-                          u.role.startsWith('BDD') ? 'bg-sky-100 text-sky-900 border border-sky-300' :
-                          'bg-white/60 text-slate-800 border border-white/80'
-                        }`}>
-                          {u.role}
-                        </span>
-                      </td>
-                      <td className="p-2 font-sans border-r border-white/40 text-slate-700">{u.designation || '—'}</td>
-                      <td className="p-2 border-r border-white/40 text-slate-600">{u.email}</td>
-                      <td className="p-2">
-                        <span className="text-emerald-700 font-bold bg-emerald-100/80 border border-emerald-300 px-2 py-0.5 rounded-md text-[10px]">ACTIVE</span>
-                      </td>
-                    </tr>
-                  ))}
+                  {filteredUsers.map((u) => {
+                    const canReset = currentUser?.role === 'SUPREME' || u.role !== 'SUPREME';
+                    return (
+                      <tr key={u.id} className="hover:bg-white/40 transition-colors">
+                        <td className="p-2 font-bold text-[#001139] border-r border-white/40">{u.username}</td>
+                        <td className="p-2 font-sans font-medium border-r border-white/40 text-slate-800">{u.full_name}</td>
+                        <td className="p-2 border-r border-white/40">
+                          <span className={`px-2 py-0.5 text-[10px] font-bold rounded-xs border ${
+                            u.role === 'SUPREME' ? 'bg-[#112047] text-white border-[#112047]' :
+                            u.role === 'WEBMASTER' ? 'bg-[#1c508c] text-white border-[#1c508c]' :
+                            u.role.startsWith('BDD') ? 'bg-sky-100 text-sky-900 border-sky-300' :
+                            'bg-white/70 text-slate-800 border-slate-300'
+                          }`}>
+                            {u.role}
+                          </span>
+                        </td>
+                        <td className="p-2 font-sans border-r border-white/40 text-slate-700">
+                          <div>{u.office_division_name || u.designation || '—'}</div>
+                        </td>
+                        <td className="p-2 border-r border-white/40 text-slate-600">{u.email}</td>
+                        <td className="p-2 border-r border-white/40">
+                          <span className="text-emerald-700 font-bold bg-emerald-100/80 border border-emerald-300 px-2 py-0.5 rounded-xs text-[10px]">
+                            {u.is_active ? 'ACTIVE' : 'INACTIVE'}
+                          </span>
+                        </td>
+                        <td className="p-2">
+                          {canReset ? (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setResetTarget(u);
+                                setResetPwd('');
+                                setResetConfirm('');
+                                setResetNote('');
+                              }}
+                              className="px-2 py-1 rounded-xs bg-[#e7f0f5] hover:bg-[#1c508c] text-[#112047] hover:text-white border border-[#3699c2]/50 font-sans font-bold text-[11px] inline-flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
+                            >
+                              <KeyRound className="w-3 h-3" />
+                              <span>Change Password</span>
+                            </button>
+                          ) : (
+                            <span className="text-[10px] text-slate-400 font-sans">Protected</span>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Direct Password Reset Modal (Supreme / Webmaster) */}
+      {resetTarget && (
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 modal-backdrop-appear">
+          <div className="eng-panel p-6 max-w-md w-full shadow-2xl modal-dialog-appear bg-white">
+            <h3 className="font-bold text-sm text-[#112047] font-mono uppercase pb-2 border-b border-[#cadbe7] mb-4 flex items-center gap-2">
+              <KeyRound className="w-4 h-4 text-[#1c508c]" />
+              <span>Change Password: @{resetTarget.username}</span>
+            </h3>
+            <p className="text-xs text-slate-600 mb-3">
+              Account: <strong>{resetTarget.full_name}</strong> ({resetTarget.role})
+            </p>
+            <form onSubmit={handleDirectPasswordReset} className="space-y-3 text-xs">
+              <div>
+                <label className="block font-mono text-[#112047] font-semibold mb-1">
+                  New Password (min. 8 characters)
+                </label>
+                <input
+                  type="password"
+                  required
+                  minLength={8}
+                  value={resetPwd}
+                  onChange={(e) => setResetPwd(e.target.value)}
+                  className="eng-input w-full p-2 text-xs"
+                  placeholder="Enter new password"
+                />
+              </div>
+              <div>
+                <label className="block font-mono text-[#112047] font-semibold mb-1">
+                  Confirm New Password
+                </label>
+                <input
+                  type="password"
+                  required
+                  minLength={8}
+                  value={resetConfirm}
+                  onChange={(e) => setResetConfirm(e.target.value)}
+                  className="eng-input w-full p-2 text-xs"
+                  placeholder="Re-enter new password"
+                />
+              </div>
+              <div>
+                <label className="block font-mono text-[#112047] font-semibold mb-1">
+                  Governance Note (optional)
+                </label>
+                <input
+                  type="text"
+                  value={resetNote}
+                  onChange={(e) => setResetNote(e.target.value)}
+                  className="eng-input w-full p-2 text-xs"
+                  placeholder="e.g. Initial password issuance / reset request"
+                />
+              </div>
+              <div className="flex justify-end space-x-2 pt-3 border-t border-[#cadbe7]">
+                <button
+                  type="button"
+                  onClick={() => setResetTarget(null)}
+                  className="px-3.5 py-1.5 rounded-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-mono border border-slate-300 cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={resetting}
+                  className="px-4 py-1.5 rounded-xs bg-[#1c508c] hover:bg-[#112047] text-white font-mono font-bold cursor-pointer disabled:opacity-60"
+                >
+                  {resetting ? 'Updating...' : 'Save New Password'}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

@@ -617,6 +617,160 @@ def seed_database(seed_file_path: str = None):
             sample_culvert.chainage_km = 12.0
             sample_culvert.chainage_m = 450.0
 
+    # 5b. Common Example Bridge & Culvert for EVERY Field Division (in each division's own name)
+    created_div_bridge_examples = 0
+    created_div_culvert_examples = 0
+    for div in all_divisions:
+        # Skip central Bridge Design Divisions (they review designs rather than originate field surveys)
+        if (
+            "Bridge Design Division" in div.name
+            or div.code in ["BDD_1", "BDD_2", "BDD_3", "DIV_065", "DIV_066", "DIV_067", "DIV_072", "DIV_073", "DIV_074"]
+        ):
+            continue
+
+        div_circle = div.circle
+        div_zone_id = div_circle.zone_id if div_circle else None
+        div_circle_id = div.circle_id
+        div_road = db.query(Road).filter(Road.division_id == div.id).first() or road_n1
+        div_creator = (
+            db.query(User)
+            .filter(User.office_division_id == div.id, User.is_active == True)
+            .first()
+            or creator
+        )
+
+        # Common Example Bridge for this division
+        ex_brg_code = f"EX-BRG-{div.code}"
+        ex_brg = db.query(BridgeAcquisition).filter(BridgeAcquisition.code == ex_brg_code).first()
+        if not ex_brg:
+            ex_brg = BridgeAcquisition(
+                code=ex_brg_code,
+                workflow_status="DRAFT_FIELD",
+                current_holder_role="FIELD_SAE",
+                created_by_id=div_creator.id if div_creator else None,
+                zone_id=div_zone_id,
+                circle_id=div_circle_id,
+                division_id=div.id,
+                proposed_bridge_type="PC Girder Bridge",
+                road_type_id=div_road.road_type_id if div_road else 1,
+                road_id=div_road.id if div_road else None,
+                road_name=div_road.road_name if div_road else f"{div.name} Primary Corridor Road",
+                chainage_km=12.0,
+                chainage_m=250.0,
+                location_chainage_gps_text=f"Ch 12+250 ({div.name} Example Bridge)",
+                location_google_map_link=f"https://webmap.rhdbridge.com/?lat=23.6850&lng=90.3563&code={ex_brg_code}",
+                location_lat_lng="23.685000, 90.356300",
+                bridge_name=f"{div.name} Division Example Bridge",
+                river_channel_name=f"{div.name} Reference Channel",
+                channel_width_m=65.0,
+                nav_clearance_authority="BIWTA",
+                nav_clearance_class="Class-II",
+                nav_vertical_clearance_m=12.20,
+                nav_horizontal_clearance_m=76.22,
+                reference_datum_type="MSL",
+                reference_benchmark_location=f"Reference BM on East Abutment ({div.name} Division Example)",
+                reference_benchmark_lat_lng="23.684950, 90.356280",
+                existing_mid_span_girder_bottom_rl=8.45,
+                existing_bridge_length="45.0m",
+                existing_span_arrangement="15m + 15m + 15m",
+                existing_foundation_type="Pile",
+                has_existing_foundation_utility_layout="No",
+                highest_flood_level_hfl=7.80,
+                standard_high_water_level_shwl=6.90,
+                lowest_water_level_lwl=2.10,
+                survey_time_water_level=4.20,
+                survey_date="15/10/2026",
+                river_tidal_type="Not Tidal",
+                stream_flow_direction="North to South",
+                proposed_alignment="New Alignment",
+                proposed_existing_alignment_offset="Upstream",
+                electrification_work_required="Yes",
+                proposed_bridge_length_m=65.0,
+                proposed_span_arrangement_m="20m + 25m + 20m",
+                proposed_mid_span_bottom_rl=10.20,
+                pier_protective_work_required="Required (Fender piles & stone pitching)",
+                proposed_max_height_approach_road="3.5m",
+                ancillary_work_required="Bank revetment 50m U/S & D/S",
+                remarks=f"Standard reference example dossier for {div.name} Division.",
+                total_borehole_count=2
+            )
+            db.add(ex_brg)
+            created_div_bridge_examples += 1
+        else:
+            ex_brg.zone_id = div_zone_id
+            ex_brg.circle_id = div_circle_id
+            ex_brg.division_id = div.id
+
+        # Common Example Culvert for this division
+        ex_clv_code = f"EX-CLV-{div.code}"
+        ex_clv = db.query(CulvertAcquisition).filter(CulvertAcquisition.code == ex_clv_code).first()
+        if not ex_clv:
+            ex_clv = CulvertAcquisition(
+                code=ex_clv_code,
+                workflow_status="DRAFT_FIELD",
+                current_holder_role="FIELD_SAE",
+                created_by_id=div_creator.id if div_creator else None,
+                zone_id=div_zone_id,
+                circle_id=div_circle_id,
+                division_id=div.id,
+                road_type_id=div_road.road_type_id if div_road else 2,
+                road_id=div_road.id if div_road else None,
+                road_name=div_road.road_name if div_road else f"{div.name} Primary Corridor Road",
+                culvert_name=f"{div.name} Division Example Culvert",
+                chainage_km=8.0,
+                chainage_m=450.0,
+                location_chainage_lrp_gps="Ch 8+450",
+                location_google_map_link=f"https://webmap.rhdbridge.com/?lat=23.7250&lng=90.4910&code={ex_clv_code}",
+                location_lat_lng="23.725000, 90.491000",
+                is_flash_flood_prone="No",
+                is_haor_area="No",
+                is_tidal_area="No",
+                reference_datum_type="MSL",
+                reference_benchmark_location=f"TBM on concrete guide post ({div.name} Division Example)",
+                reference_benchmark_lat_lng="23.724900, 90.490900",
+                cross_road_at_approach="No",
+                nav_clearance_required="No",
+                highest_flood_level_hfl=5.80,
+                lowest_water_level_lwl=1.20,
+                standard_high_water_level_shwl=5.10,
+                existing_culvert_type="Rectangular Culvert",
+                no_of_vent=2,
+                length_of_each_vent_m=3.5,
+                total_length_m=7.0,
+                height_m=2.5,
+                width_m=7.5,
+                top_slab_thickness_mm=300.0,
+                side_wall_thickness_mm=350.0,
+                bottom_slab_thickness_mm=350.0,
+                existing_structure_condition="Reference sample condition assessment",
+                foundation_condition="Reference sample foundation assessment",
+                existing_remarks=f"Standard reference culvert example for {div.name} Division.",
+                proposed_alignment="For Existing Culvert",
+                proposed_existing_alignment_offset="At the same alignment",
+                proposed_culvert_category="New Culvert",
+                proposed_new_sub_type="Rectangular Box Culvert",
+                proposed_no_of_vent=3,
+                proposed_length_each_vent_m=4.5,
+                proposed_total_length_m=13.5,
+                proposed_clear_height_m=3.0,
+                proposed_clear_width_m=13.5,
+                proposed_remarks=f"Standard reference 3-vent RCC box culvert example for {div.name} Division.",
+                total_borehole_count=1
+            )
+            db.add(ex_clv)
+            created_div_culvert_examples += 1
+        else:
+            ex_clv.zone_id = div_zone_id
+            ex_clv.circle_id = div_circle_id
+            ex_clv.division_id = div.id
+
+    if created_div_bridge_examples or created_div_culvert_examples:
+        logger.info(
+            "Seeded %d per-division example bridges and %d per-division example culverts.",
+            created_div_bridge_examples,
+            created_div_culvert_examples,
+        )
+
     db.commit()
 
     # Synchronize all demand placements to the NAS folder hierarchy

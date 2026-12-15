@@ -170,10 +170,36 @@ async def import_hierarchy(file: UploadFile = File(...), current_user: User = De
     db.commit()
     return {"message": "RHD hierarchy imported successfully."}
 
+from pydantic import BaseModel
+
+class GovernancePasswordResetRequest(BaseModel):
+    new_password: str
+    note: Optional[str] = None
+
 # --- User Management (Webmaster / Supreme) ---
 @router.get("/users", response_model=List[UserResponse])
 def get_users(current_user: User = Depends(require_webmaster), db: Session = Depends(get_db)):
-    return db.query(User).all()
+    users = db.query(User).order_by(User.id.asc()).all()
+    results = []
+    for u in users:
+        results.append(UserResponse(
+            id=u.id,
+            username=u.username,
+            email=u.email,
+            full_name=u.full_name,
+            role=u.role,
+            designation=u.designation,
+            office_zone_id=u.office_zone_id,
+            office_circle_id=u.office_circle_id,
+            office_division_id=u.office_division_id,
+            office_zone_name=u.zone.name if u.zone else None,
+            office_circle_name=u.circle.name if u.circle else None,
+            office_division_name=u.division.name if u.division else None,
+            is_active=u.is_active,
+            created_at=u.created_at,
+            updated_at=u.updated_at,
+        ))
+    return results
 
 @router.post("/users", response_model=UserResponse)
 def create_user(u: UserCreate, current_user: User = Depends(require_webmaster), db: Session = Depends(get_db)):
@@ -255,3 +281,51 @@ def update_user(user_id: int, u: UserUpdate, current_user: User = Depends(requir
     db.commit()
     db.refresh(target_user)
     return target_user
+
+@router.post("/users/{user_id}/reset-password")
+def reset_user_password(
+    user_id: int,
+    req: GovernancePasswordResetRequest,
+    current_user: User = Depends(require_webmaster),
+    db: Session = Depends(get_db)
+):
+    """
+    Allows Supreme (for any user) or Webmaster (for any non-Supreme user)
+    to directly change/reset a user's password.
+    """
+    from datetime import datetime
+    from backend.models import PasswordChangeRequest
+
+    target_user = db.query(User).filter(User.id == user_id).first()
+    if not target_user:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    if target_user.role == settings.ROLE_SUPREME and current_user.role != settings.ROLE_SUPREME:
+        raise HTTPException(
+            status_code=403,
+            detail="Only Supreme authority can alter the Supreme account password."
+        )
+
+    if not req.new_password or len(req.new_password) < 8:
+        raise HTTPException(status_code=400, detail="New password must be at least 8 characters in length.")
+
+    target_user.hashed_password = get_password_hash(req.new_password)
+
+    # Mark any pending password change requests for this user as resolved
+    pending_reqs = db.query(PasswordChangeRequest).filter(
+        PasswordChangeRequest.user_id == target_user.id,
+        PasswordChangeRequest.status == "PENDING"
+    ).all()
+    for pr in pending_reqs:
+        pr.status = "APPROVED"
+        pr.reviewed_by_id = current_user.id
+        pr.reviewed_at = datetime.utcnow()
+        pr.review_note = req.note or f"Password directly updated by {current_user.role} ({current_user.username})."
+
+    db.commit()
+    return {
+        "success": True,
+        "message": f"Password for '{target_user.username}' updated successfully.",
+        "user_id": target_user.id,
+        "username": target_user.username
+    }

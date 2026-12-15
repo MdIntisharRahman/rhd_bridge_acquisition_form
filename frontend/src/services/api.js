@@ -51,7 +51,7 @@ async function request(endpoint, options = {}) {
 }
 
 export const api = {
-  // --- Auth & Role Switcher ---
+  // --- Auth & Account Credentials ---
   login: async (username, password) => {
     const res = await request('/auth/login', {
       method: 'POST',
@@ -62,18 +62,39 @@ export const api = {
     return res;
   },
 
-  switchRole: async (target) => {
-    const payload = typeof target === 'string' ? { target_role: target } : target;
-    const res = await request('/auth/switch-role', {
-      method: 'POST',
-      body: JSON.stringify(payload)
-    });
-    setStoredToken(res.access_token);
-    setStoredUser(res.user);
-    return res;
+  logout: () => {
+    setStoredToken(null);
+    setStoredUser(null);
   },
 
   getCurrentUser: () => request('/auth/me'),
+
+  submitPasswordChangeRequest: (currentPassword, newPassword, reason = '') =>
+    request('/auth/password-change-request', {
+      method: 'POST',
+      body: JSON.stringify({
+        current_password: currentPassword,
+        new_password: newPassword,
+        reason
+      })
+    }),
+
+  getMyPasswordChangeRequests: () => request('/auth/password-change-request/mine'),
+
+  getPasswordChangeRequests: (status = null) =>
+    request(`/auth/password-change-requests${status ? `?status=${encodeURIComponent(status)}` : ''}`),
+
+  reviewPasswordChangeRequest: (requestId, action, reviewNote = '') =>
+    request(`/auth/password-change-requests/${requestId}/review`, {
+      method: 'POST',
+      body: JSON.stringify({ action, review_note: reviewNote })
+    }),
+
+  resetUserPassword: (userId, newPassword, note = '') =>
+    request(`/master/users/${userId}/reset-password`, {
+      method: 'POST',
+      body: JSON.stringify({ new_password: newPassword, note })
+    }),
 
   // --- Master Data Hierarchy ---
   getZones: () => request('/master/zones'),
