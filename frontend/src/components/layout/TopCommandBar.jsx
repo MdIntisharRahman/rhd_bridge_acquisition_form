@@ -3,7 +3,6 @@ import {
   ChevronDown,
   Globe,
   LayoutGrid,
-  LayoutGrid,
   User,
   KeyRound,
   LogOut,
