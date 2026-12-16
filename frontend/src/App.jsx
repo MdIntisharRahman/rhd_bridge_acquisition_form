@@ -14,10 +14,42 @@ import CulvertAcquisitionWorkspace from './components/culvert/CulvertAcquisition
 import DesignPipelineDashboard from './components/pipeline/DesignPipelineDashboard';
 import ReturnForCorrectionModal from './components/workflow/ReturnForCorrectionModal';
 
+function parseDeepLinkLocation() {
+  if (typeof window === 'undefined') return null;
+  const path = window.location.pathname || '/';
+  const params = new URLSearchParams(window.location.search || '');
+
+  // Pattern 1: /acquisitions/bridge/:id or /acquisitions/culvert/:id
+  const m = path.match(/^\/acquisitions\/(bridge|culvert)\/(\d+)\/?$/i);
+  if (m) {
+    return {
+      type: m[1].toLowerCase(),
+      id: parseInt(m[2], 10),
+      code: null,
+    };
+  }
+
+  // Pattern 2: /?type=bridge&id=1 or /?code=MIS-BRG-2026-00001
+  const qType = (params.get('type') || '').toLowerCase();
+  const qId = params.get('id');
+  if ((qType === 'bridge' || qType === 'culvert') && qId && /^\d+$/.test(qId)) {
+    return { type: qType, id: parseInt(qId, 10), code: null };
+  }
+
+  const qCode = (params.get('code') || '').trim();
+  if (qCode) {
+    const inferredType = qCode.toUpperCase().includes('CLV') ? 'culvert' : 'bridge';
+    return { type: inferredType, id: null, code: qCode };
+  }
+
+  return null;
+}
+
 export default function App() {
   const [currentUser, setCurrentUser] = useState(null);
   const [activeView, setActiveView] = useState('dashboard');
   const [selectedAcquisitionId, setSelectedAcquisitionId] = useState(null);
+  const [pendingDeepLink, setPendingDeepLink] = useState(() => parseDeepLinkLocation());
   const [returnModalItem, setReturnModalItem] = useState(null);
   const [initializing, setInitializing] = useState(true);
   const [isDesktop, setIsDesktop] = useState(() => {
@@ -66,6 +98,17 @@ export default function App() {
   useEffect(() => {
     initAuth();
 
+    const handlePopState = () => {
+      const target = parseDeepLinkLocation();
+      if (target) {
+        setPendingDeepLink(target);
+      } else {
+        setActiveView('dashboard');
+        setSelectedAcquisitionId(null);
+      }
+    };
+    window.addEventListener('popstate', handlePopState);
+
     // Ctrl+B Keyboard Shortcut to Toggle Sidebar, Escape to close mobile drawer
     const handleKeyDown = (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') {
@@ -76,8 +119,51 @@ export default function App() {
       }
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('popstate', handlePopState);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, []);
+
+  // Resolve any Webmap deep-link (/acquisitions/bridge/:id, /acquisitions/culvert/:id, or ?code=...) once signed in
+  useEffect(() => {
+    if (!currentUser || !pendingDeepLink) return;
+    let cancelled = false;
+
+    const applyDeepLink = async () => {
+      const target = pendingDeepLink;
+      setPendingDeepLink(null);
+
+      if (target.id) {
+        setSelectedAcquisitionId(target.id);
+        setActiveView(target.type === 'culvert' ? 'edit_culvert' : 'edit_bridge');
+        return;
+      }
+
+      if (target.code) {
+        try {
+          if (target.type === 'culvert') {
+            const rows = await api.getCulverts({ search: target.code });
+            const exact = (rows || []).find(r => (r.code || '').toUpperCase() === target.code.toUpperCase()) || (rows || [])[0];
+            if (!cancelled && exact) {
+              openCulvertWorkspace(exact.id);
+              return;
+            }
+          }
+          const rows = await api.getBridges({ search: target.code });
+          const exact = (rows || []).find(r => (r.code || '').toUpperCase() === target.code.toUpperCase()) || (rows || [])[0];
+          if (!cancelled && exact) {
+            openBridgeWorkspace(exact.id);
+          }
+        } catch (err) {
+          console.warn('Could not resolve deep-linked structure code:', err);
+        }
+      }
+    };
+
+    applyDeepLink();
+    return () => { cancelled = true; };
+  }, [currentUser, pendingDeepLink]);
 
   const initAuth = async () => {
     try {
@@ -98,10 +184,18 @@ export default function App() {
     }
   };
 
+  const syncBrowserUrl = (path) => {
+    if (typeof window !== 'undefined' && window.location.pathname !== path) {
+      window.history.pushState({}, '', path);
+    }
+  };
+
   const handleLoginSuccess = (user) => {
     setCurrentUser(user);
-    setActiveView('dashboard');
-    setSelectedAcquisitionId(null);
+    if (!pendingDeepLink) {
+      setActiveView('dashboard');
+      setSelectedAcquisitionId(null);
+    }
   };
 
   const handleLogout = () => {
@@ -109,16 +203,19 @@ export default function App() {
     setCurrentUser(null);
     setActiveView('dashboard');
     setSelectedAcquisitionId(null);
+    syncBrowserUrl('/');
   };
 
   const openBridgeWorkspace = (id = null) => {
     setSelectedAcquisitionId(id);
     setActiveView(id ? 'edit_bridge' : 'new_bridge');
+    syncBrowserUrl(id ? `/acquisitions/bridge/${id}` : '/');
   };
 
   const openCulvertWorkspace = (id = null) => {
     setSelectedAcquisitionId(id);
     setActiveView(id ? 'edit_culvert' : 'new_culvert');
+    syncBrowserUrl(id ? `/acquisitions/culvert/${id}` : '/');
   };
 
   // Render Role-Appropriate Dashboard
@@ -228,7 +325,8 @@ export default function App() {
             setActiveView={view => {
               setActiveView(view);
               if (view === 'new_bridge') openBridgeWorkspace(null);
-              if (view === 'new_culvert') openCulvertWorkspace(null);
+              else if (view === 'new_culvert') openCulvertWorkspace(null);
+              else syncBrowserUrl('/');
               if (!isDesktop) setSidebarOpen(false);
             }}
             currentUser={currentUser}
@@ -266,16 +364,30 @@ export default function App() {
               <BridgeAcquisitionWorkspace
                 acquisitionId={selectedAcquisitionId}
                 currentUser={currentUser}
-                onBack={() => setActiveView('bridges')}
-                onSaved={newId => setSelectedAcquisitionId(newId)}
+                onBack={() => {
+                  setActiveView('bridges');
+                  syncBrowserUrl('/');
+                }}
+                onSaved={newId => {
+                  setSelectedAcquisitionId(newId);
+                  setActiveView('edit_bridge');
+                  syncBrowserUrl(`/acquisitions/bridge/${newId}`);
+                }}
               />
             )}
             {(activeView === 'new_culvert' || activeView === 'edit_culvert') && (
               <CulvertAcquisitionWorkspace
                 acquisitionId={selectedAcquisitionId}
                 currentUser={currentUser}
-                onBack={() => setActiveView('culverts')}
-                onSaved={newId => setSelectedAcquisitionId(newId)}
+                onBack={() => {
+                  setActiveView('culverts');
+                  syncBrowserUrl('/');
+                }}
+                onSaved={newId => {
+                  setSelectedAcquisitionId(newId);
+                  setActiveView('edit_culvert');
+                  syncBrowserUrl(`/acquisitions/culvert/${newId}`);
+                }}
               />
             )}
             {activeView === 'webmaster' && <WebmasterConsole currentUser={currentUser} />}

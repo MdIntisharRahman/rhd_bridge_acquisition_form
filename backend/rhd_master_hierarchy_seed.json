@@ -452,7 +452,7 @@
     },
     {
       "code": "TECH_SERVICES",
-      "name": "Technical Services Zone (Dhaka)",
+      "name": "Bridge Maintenance Wing",
       "circles": [
         {
           "code": "CIR_BDC",
@@ -7337,32 +7337,46 @@
       "designation": "Superintending Engineer, Bridge Design Circle"
     },
     {
-      "username": "bdd_ee_1",
+      "username": "ee_bdd1",
       "full_name": "Engr. Md. Rafiqul Islam",
       "email": "ee.bdd1@rhd.gov.bd",
       "role": "BDD_EE",
       "designation": "Executive Engineer, Bridge Design Division-1"
     },
     {
-      "username": "bdd_ee_2",
+      "username": "sde_bdd1",
+      "full_name": "Engr. Asif Iqbal",
+      "email": "sde.bdd1@rhd.gov.bd",
+      "role": "BDD_SDE",
+      "designation": "Sub-Divisional Engineer, Bridge Design Division-1"
+    },
+    {
+      "username": "ee_bdd2",
       "full_name": "Engr. Md. Shariful Alam",
       "email": "ee.bdd2@rhd.gov.bd",
       "role": "BDD_EE",
       "designation": "Executive Engineer, Bridge Design Division-2"
     },
     {
-      "username": "bdd_ee_3",
+      "username": "sde_bdd2",
+      "full_name": "Engr. Mahmuda Begum",
+      "email": "sde.bdd2@rhd.gov.bd",
+      "role": "BDD_SDE",
+      "designation": "Sub-Divisional Engineer, Bridge Design Division-2"
+    },
+    {
+      "username": "ee_bdd3",
       "full_name": "Engr. Md. Golam Mostofa",
       "email": "ee.bdd3@rhd.gov.bd",
       "role": "BDD_EE",
       "designation": "Executive Engineer, Bridge Design Division-3"
     },
     {
-      "username": "bdd_sde_1",
-      "full_name": "Engr. Asif Iqbal",
-      "email": "sde.bdd1@rhd.gov.bd",
+      "username": "sde_bdd3",
+      "full_name": "Engr. Tariqul Islam",
+      "email": "sde.bdd3@rhd.gov.bd",
       "role": "BDD_SDE",
-      "designation": "Sub-Divisional Engineer, Bridge Design Division-1"
+      "designation": "Sub-Divisional Engineer, Bridge Design Division-3"
     }
   ]
 }

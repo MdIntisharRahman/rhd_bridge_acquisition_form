@@ -11,6 +11,7 @@ from backend.models import (
 )
 from backend.auth import get_password_hash
 from backend.config import settings
+from backend.jurisdiction import get_vested_design_division
 
 logger = logging.getLogger("rhd_adds.seed")
 
@@ -200,13 +201,43 @@ def seed_database(seed_file_path: str = None):
     bdc_circle = bdd_div_1.circle if bdd_div_1 else db.query(RhdCircle).filter(RhdCircle.name.ilike("%Bridge Design Circle%")).first()
 
     design_user_map = {
-        "bdd_ee_1": bdd_div_1,
-        "bdd_sde_1": bdd_div_1,
-        "bdd_ee_2": bdd_div_2,
-        "bdd_sde_2": bdd_div_2,
-        "bdd_ee_3": bdd_div_3,
-        "bdd_sde_3": bdd_div_3,
+        "ee_bdd1": bdd_div_1,
+        "sde_bdd1": bdd_div_1,
+        "ee_bdd2": bdd_div_2,
+        "sde_bdd2": bdd_div_2,
+        "ee_bdd3": bdd_div_3,
+        "sde_bdd3": bdd_div_3,
     }
+
+    # Unified Design Division passwords (identical across RHD DESC and RHD Webmap)
+    unified_bdd_passwords = {
+        "ee_bdd1": "ee_bdd1_rhd_bridge_2026",
+        "sde_bdd1": "sde_bdd1_rhd_bridge_2026",
+        "ee_bdd2": "bdd2_rhd_bridge_2026",
+        "sde_bdd2": "sde_bdd2_rhd_bridge_2026",
+        "ee_bdd3": "bdd3_rhd_bridge_2026",
+        "sde_bdd3": "sde_bdd3_rhd_bridge_2026",
+    }
+
+    # Migrate any legacy bdd_ee_1..3 / bdd_sde_1..3 usernames in-place to canonical ee_bdd1..3 / sde_bdd1..3
+    legacy_bdd_renames = {
+        "bdd_ee_1": "ee_bdd1",
+        "bdd_sde_1": "sde_bdd1",
+        "bdd_ee_2": "ee_bdd2",
+        "bdd_sde_2": "sde_bdd2",
+        "bdd_ee_3": "ee_bdd3",
+        "bdd_sde_3": "sde_bdd3",
+    }
+    for old_uname, new_uname in legacy_bdd_renames.items():
+        old_user = db.query(User).filter(User.username == old_uname).first()
+        if old_user:
+            new_exists = db.query(User).filter(User.username == new_uname).first()
+            if not new_exists:
+                old_user.username = new_uname
+                db.flush()
+            else:
+                db.delete(old_user)
+                db.flush()
 
     for u in data.get("users", []):
         uname = u.get("username")
@@ -232,6 +263,12 @@ def seed_database(seed_file_path: str = None):
             circle_id = bdc_circle.id if bdc_circle else None
             zone_id = bdc_circle.zone_id if (bdc_circle and bdc_circle.zone) else None
 
+        target_pw_hash = (
+            get_password_hash(unified_bdd_passwords[uname])
+            if uname in unified_bdd_passwords
+            else default_password_hash
+        )
+
         existing_user = db.query(User).filter(User.username == uname).first()
         if not existing_user:
             # Singleton Supreme verification
@@ -244,7 +281,7 @@ def seed_database(seed_file_path: str = None):
             user_obj = User(
                 username=uname,
                 email=u.get("email") or f"{uname}@rhd.gov.bd",
-                hashed_password=default_password_hash,
+                hashed_password=target_pw_hash,
                 full_name=u["full_name"],
                 role=u["role"],
                 designation=u.get("designation"),
@@ -264,24 +301,30 @@ def seed_database(seed_file_path: str = None):
             existing_user.designation = u.get("designation")
             existing_user.role = u["role"]
             existing_user.is_active = True
+            if uname in unified_bdd_passwords:
+                existing_user.hashed_password = target_pw_hash
             user_map[u["role"]] = existing_user
 
-    # 4b. Seed Division-Level Accounts (At least an EE and an SDE for every division)
+    # 4b. Seed Division-Level Accounts (EE + at least 2 SDEs: sde1_<division> and sde2_<division> for every field division)
     all_divisions = db.query(RhdDivision).order_by(RhdDivision.id).all()
     created_ee_accounts = 0
     created_sde_accounts = 0
     
     used_ee_usernames = set([u.username for u in db.query(User.username).filter(User.username.like("ee_%")).all()])
-    used_sde_usernames = set([u.username for u in db.query(User.username).filter(User.username.like("sde_%")).all()])
-    used_ee_usernames.update(["bdd_ee_1", "bdd_ee_2", "bdd_ee_3"])
-    used_sde_usernames.update(["bdd_sde_1", "bdd_sde_2", "bdd_sde_3"])
+    used_sde_usernames = set([
+        u.username for u in db.query(User.username).filter(
+            (User.username.like("sde_%")) | (User.username.like("sde1_%")) | (User.username.like("sde2_%"))
+        ).all()
+    ])
+    used_ee_usernames.update(["ee_bdd1", "ee_bdd2", "ee_bdd3"])
+    used_sde_usernames.update(["sde_bdd1", "sde_bdd2", "sde_bdd3"])
 
     for div in all_divisions:
         circle = div.circle
         zone_id = circle.zone_id if circle else None
         circle_id = div.circle_id
         
-        # Check if it's one of the 3 Bridge Design Divisions (already seeded as bdd_ee_1..3)
+        # Check if it's one of the 3 Bridge Design Divisions (already seeded as ee_bdd1..3 / sde_bdd1..3)
         if "Bridge Design Division-1" in div.name or div.code in ["BDD_1", "DIV_065", "DIV_072"]:
             continue
         elif "Bridge Design Division-2" in div.name or div.code in ["BDD_2", "DIV_066", "DIV_073"]:
@@ -324,37 +367,60 @@ def seed_database(seed_file_path: str = None):
         else:
             used_ee_usernames.add(existing_ee.username)
 
-        # --- 2. Division Sub-Divisional Engineer (SDE) Account ---
-        existing_sde = db.query(User).filter(
-            User.office_division_id == div.id, 
-            User.role.in_([settings.ROLE_FIELD_SDE, settings.ROLE_BDD_SDE])
-        ).first()
+        # --- 2. Two Sub-Divisional Engineer (SDE) Accounts per Field Division: sde1_<name> & sde2_<name> ---
+        sde1_target = f"sde1_{clean_name}"
+        sde2_target = f"sde2_{clean_name}"
 
-        if not existing_sde:
-            sde_username = f"sde_{clean_name}"
-            if sde_username in used_sde_usernames:
-                sde_username = f"sde_{clean_name}_{clean_circle}"
-            if sde_username in used_sde_usernames:
-                sde_username = f"sde_{clean_name}_{div.code.lower()}"
+        # Migrate legacy single sde_<clean_name> (or sde_<clean_name>_<circle>) -> sde1_<clean_name>
+        legacy_sde_candidates = db.query(User).filter(
+            User.office_division_id == div.id,
+            User.role == settings.ROLE_FIELD_SDE,
+            User.username.in_([f"sde_{clean_name}", f"sde_{clean_name}_{clean_circle}"])
+        ).all()
+        for legacy_sde in legacy_sde_candidates:
+            if not db.query(User).filter(User.username == sde1_target).first():
+                used_sde_usernames.discard(legacy_sde.username)
+                legacy_sde.username = sde1_target
+                legacy_sde.email = f"{sde1_target}@rhd.gov.bd"
+                legacy_sde.full_name = f"Sub-Divisional Engineer-1, {div.name} Division"
+                legacy_sde.designation = f"Sub-Divisional Engineer, {div.name} Sub-Division-1"
+                used_sde_usernames.add(sde1_target)
+                db.flush()
+            else:
+                used_sde_usernames.discard(legacy_sde.username)
+                db.delete(legacy_sde)
+                db.flush()
 
-            email_sde = f"{sde_username}@rhd.gov.bd"
-            sde_user = User(
-                username=sde_username,
-                email=email_sde,
-                hashed_password=default_password_hash,
-                full_name=f"Sub-Divisional Engineer, {div.name} Sub-Division",
-                role=settings.ROLE_FIELD_SDE,
-                designation=f"Sub-Divisional Engineer, {div.name} Sub-Division",
-                office_division_id=div.id,
-                office_circle_id=circle_id,
-                office_zone_id=zone_id,
-                is_active=True
-            )
-            db.add(sde_user)
-            used_sde_usernames.add(sde_username)
-            created_sde_accounts += 1
-        else:
-            used_sde_usernames.add(existing_sde.username)
+        for slot_idx, base_sde_uname in ((1, sde1_target), (2, sde2_target)):
+            existing_slot = db.query(User).filter(User.username == base_sde_uname).first()
+            if not existing_slot:
+                sde_username = base_sde_uname
+                if sde_username in used_sde_usernames:
+                    sde_username = f"sde{slot_idx}_{clean_name}_{clean_circle}"
+                if sde_username in used_sde_usernames:
+                    sde_username = f"sde{slot_idx}_{clean_name}_{div.code.lower()}"
+
+                sde_user = User(
+                    username=sde_username,
+                    email=f"{sde_username}@rhd.gov.bd",
+                    hashed_password=default_password_hash,
+                    full_name=f"Sub-Divisional Engineer-{slot_idx}, {div.name} Division",
+                    role=settings.ROLE_FIELD_SDE,
+                    designation=f"Sub-Divisional Engineer, {div.name} Sub-Division-{slot_idx}",
+                    office_division_id=div.id,
+                    office_circle_id=circle_id,
+                    office_zone_id=zone_id,
+                    is_active=True
+                )
+                db.add(sde_user)
+                used_sde_usernames.add(sde_username)
+                created_sde_accounts += 1
+            else:
+                existing_slot.office_division_id = div.id
+                existing_slot.office_circle_id = circle_id
+                existing_slot.office_zone_id = zone_id
+                existing_slot.is_active = True
+                used_sde_usernames.add(existing_slot.username)
 
     db.flush()
     if created_ee_accounts > 0 or created_sde_accounts > 0:
@@ -770,6 +836,23 @@ def seed_database(seed_file_path: str = None):
             created_div_bridge_examples,
             created_div_culvert_examples,
         )
+
+    # 5c. Enforce statutory Bridge Design Division vesting across all bridge & culvert records
+    # Ensures Dhaka/Mymensingh/Rangpur -> BDD-1, Sylhet/Comilla/Chattogram -> BDD-2, Khulna/Barishal/Rajshahi/Gopalganj -> BDD-3
+    reconciled_vesting = 0
+    for model_cls in (BridgeAcquisition, CulvertAcquisition):
+        for rec in db.query(model_cls).all():
+            vested = get_vested_design_division(
+                db,
+                zone_id=rec.zone_id,
+                circle_id=rec.circle_id,
+                division_id=rec.division_id,
+            )
+            if vested and rec.assigned_bdd_division_id != vested.id:
+                rec.assigned_bdd_division_id = vested.id
+                reconciled_vesting += 1
+    if reconciled_vesting:
+        logger.info("Reconciled statutory Bridge Design Division vesting on %d demand records.", reconciled_vesting)
 
     db.commit()
 

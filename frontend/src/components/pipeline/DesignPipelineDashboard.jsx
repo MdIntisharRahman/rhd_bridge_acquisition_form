@@ -435,8 +435,8 @@ export default function DesignPipelineDashboard({
                         </div>
                         {item.chainage_km !== null &&
                         item.chainage_km !== undefined ? (
-                          <div className="mt-1 font-mono text-[11px] font-bold text-[#034081] bg-sky-50 px-2 py-0.5 rounded inline-block">
-                            Ch {item.chainage_km}+{item.chainage_m || 0}
+                          <div className="mt-1 font-mono text-[11px] font-bold text-[#034081] py-0.5 inline-block">
+                            @ Ch. {item.chainage_km}+{item.chainage_m || 0}
                           </div>
                         ) : (
                           <div className="text-[11px] text-slate-500 font-mono mt-0.5">
@@ -449,10 +449,10 @@ export default function DesignPipelineDashboard({
                       {/* 3. Field Division */}
                       <td className="py-3 px-3">
                         <div className="font-semibold text-slate-800">
-                          {item.division_name || "Headquarters"}
+                          {item.division_name || "Headquarters"},
                         </div>
                         {item.zone_name ? (
-                          <div className="text-[10px] text-emerald-800 font-bold bg-emerald-50 px-1.5 py-0.5 rounded inline-block mt-0.5 border border-emerald-200">
+                          <div className="text-[10px] text-sky-950 font-bold py-0.5 inline-block mt-0.5 ">
                             {item.zone_name}
                           </div>
                         ) : (
@@ -572,7 +572,7 @@ export default function DesignPipelineDashboard({
                           {canUpdateStatus && (
                             <button
                               onClick={() => openUpdateModal(item)}
-                              className="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:border-[#034081] text-[#034081] hover:bg-sky-50 text-xs font-semibold transition-all cursor-pointer flex items-center space-x-1 shadow-2xs table-action-icon"
+                              className="px-2.5 py-1 rounded-xs bg-white border border-slate-300 hover:border-[#034081] text-[#034081] hover:bg-sky-50 text-xs font-semibold transition-all cursor-pointer flex items-center space-x-1 shadow-2xs table-action-icon"
                               title="Update design state and bottleneck status"
                             >
                               <Edit3 className="w-3 h-3" />

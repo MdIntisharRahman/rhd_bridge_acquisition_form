@@ -124,16 +124,16 @@ export default function UnifiedSideFlowPanel({
             Review Stage
           </span>
           <span 
-            className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+            className={`text-[10px] font-bold px-2 py-0.5 ${
               isDispatched
-                ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                ? 'text-emerald-800'
                 : isApproved
-                ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                ? 'text-emerald-800'
                 : isReturned
-                ? 'bg-rose-50 text-rose-800 border-rose-200'
+                ? 'text-rose-800'
                 : structureType === 'culvert'
-                ? 'bg-[#8e4b7b]/15 text-[#7a3869] border-[#8e4b7b]/30'
-                : 'bg-[#034081]/10 text-[#034081] border-[#034081]/25'
+                ? 'text-[#7a3869]'
+                : 'text-[#034081]'
             }`}
             style={{ fontFamily: 'var(--font-caption)' }}
           >
@@ -241,10 +241,10 @@ export default function UnifiedSideFlowPanel({
             Specification Sections
           </span>
           <span
-            className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+            className={`text-[10px] font-bold px-2 py-0.5 ${
               structureType === 'culvert'
-                ? 'bg-[#1c508c]/15 text-[#0f2d52] border-[#1c508c]/30'
-                : 'bg-[#112047]/10 text-[#112047] border-[#112047]/20'
+                ? 'text-[#0f2d52] border-[#1c508c]/30'
+                : 'text-[#112047] border-[#112047]/20'
             }`}
             style={{ fontFamily: 'var(--font-caption)' }}
           >

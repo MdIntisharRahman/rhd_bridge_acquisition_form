@@ -181,15 +181,15 @@ export default function WebmasterConsole({ currentUser }) {
       <div className="pb-3 border-b border-slate-300 flex items-center justify-between">
         <div>
           <div className="flex items-center space-x-2">
-            <span className="text-xs font-mono font-bold text-cyan-800 uppercase bg-cyan-100 px-2 py-0.5 border border-cyan-300">
+            <span className="text-xs font-bold text-cyan-800 uppercase px-2 py-0.5 ">
               [MST-01] CENTRAL WEBMASTER OPERATIONS
             </span>
-            <span className="text-xs font-mono text-slate-500">
+            <span className="text-xs text-slate-500">
               RHD Master Hierarchy & System Directory
             </span>
           </div>
           <h1 className="text-lg font-bold text-slate-900 mt-1">
-            Zones, Circles, Divisions, Roads & User Postings Governance
+            Zones, Circles, Divisions, Roads & User Governance
           </h1>
         </div>
 
@@ -197,9 +197,9 @@ export default function WebmasterConsole({ currentUser }) {
         <div className="flex items-center space-x-2">
           <button
             onClick={handleExportJSON}
-            className="px-3.5 py-1.5 rounded-xl bg-white/70 hover:bg-[#00225a] text-[#00225a] hover:text-white font-mono text-xs font-semibold flex items-center space-x-1.5 border border-white/90 shadow-xs transition-all cursor-pointer backdrop-blur-xs"
+            className="btn-festive-teal font-mono text-xs font-semibold px-3.5 py-1.5 cursor-pointer"
           >
-            <Download className="w-3.5 h-3.5 text-[#01c1f2]" />
+            <Download className="w-3.5 h-3.5" />
             <span>EXPORT SEED JSON</span>
           </button>
 
@@ -224,24 +224,24 @@ export default function WebmasterConsole({ currentUser }) {
           onClick={() => setActiveTab('hierarchy')}
           className={`px-4 py-2 font-bold rounded-xl flex items-center space-x-2 transition-all cursor-pointer ${
             activeTab === 'hierarchy'
-              ? 'bg-white/80 shadow-xs text-[#01c1f2] border border-white/80'
+              ? 'bg-white/80 shadow-xs text-[#230055] border border-white/80'
               : 'text-[#00225a] hover:bg-white/40'
           }`}
         >
-          <Layers className="w-3.5 h-3.5 text-[#01c1f2]" />
-          <span>[TAB-01] RHD HIERARCHY & ROADS ({zones.length} Zones, {roads.length} Roads)</span>
+          <Layers className="w-3.5 h-3.5 text-[#230055]" />
+          <span>RHD HIERARCHY & ROADS ({zones.length} Zones, {roads.length} Roads)</span>
         </button>
 
         <button
           onClick={() => setActiveTab('users')}
-          className={`px-4 py-2 font-bold rounded-xl flex items-center space-x-2 transition-all cursor-pointer ${
+          className={`px-4 py-2 font-bold rounded-xs flex items-center space-x-2 transition-all cursor-pointer ${
             activeTab === 'users'
-              ? 'bg-white/80 shadow-xs text-[#01c1f2] border border-white/80'
+              ? 'bg-slate-500 shadow-xs text-[#230055] border border-gray-700'
               : 'text-[#00225a] hover:bg-white/40'
           }`}
         >
-          <Users className="w-3.5 h-3.5 text-[#01c1f2]" />
-          <span>[TAB-02] USER &amp; OFFICE POSTINGS ({users.length} Users)</span>
+          <Users className="w-3.5 h-3.5 text-[#230055]" />
+          <span>USER &amp; OFFICE POSITIONS ({users.length} Users)</span>
           {pendingPasswordRequests.length > 0 && (
             <span className="ml-1.5 px-1.5 py-0.5 rounded-xs bg-amber-500 text-white text-[10px] font-bold">
               {pendingPasswordRequests.length} Pending
@@ -259,7 +259,7 @@ export default function WebmasterConsole({ currentUser }) {
             </h3>
             <button
               onClick={() => setShowAddRoad(true)}
-              className="px-3 py-1.5 rounded-xl bg-[#00225a] hover:bg-[#034081] text-white font-mono text-xs flex items-center space-x-1.5 shadow-xs transition-all cursor-pointer"
+              className="px-3 py-1.5 rounded-xs bg-[#00225a] hover:bg-[#034081] text-white text-xs flex items-center space-x-1.5 shadow-xs transition-all cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5 text-cyan-300" />
               <span>Add Road</span>
@@ -269,7 +269,7 @@ export default function WebmasterConsole({ currentUser }) {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             {zones.map((z) => (
               <div key={z.code} className="eng-panel p-3.5 space-y-2">
-                <div className="font-mono text-xs font-bold text-[#034081] pb-1.5 border-b border-white/60 flex items-center justify-between">
+                <div className="text-xs font-bold text-[#034081] pb-1.5 border-b border-white/60 flex items-center justify-between">
                   <span>{z.name}</span>
                   <span className="text-[10px] text-slate-500 font-normal">({z.code})</span>
                 </div>
@@ -473,10 +473,10 @@ export default function WebmasterConsole({ currentUser }) {
                         <td className="p-2 font-sans font-medium border-r border-white/40 text-slate-800">{u.full_name}</td>
                         <td className="p-2 border-r border-white/40">
                           <span className={`px-2 py-0.5 text-[10px] font-bold rounded-xs border ${
-                            u.role === 'SUPREME' ? 'bg-[#112047] text-white border-[#112047]' :
-                            u.role === 'WEBMASTER' ? 'bg-[#1c508c] text-white border-[#1c508c]' :
-                            u.role.startsWith('BDD') ? 'bg-sky-100 text-sky-900 border-sky-300' :
-                            'bg-white/70 text-slate-800 border-slate-300'
+                            u.role === 'SUPREME' ? 'text--[#112047]' :
+                            u.role === 'WEBMASTER' ? 'text-[#1c508c]' :
+                            u.role.startsWith('BDD') ? 'text-green-900':
+                            'text-slate-800'
                           }`}>
                             {u.role}
                           </span>
@@ -486,7 +486,7 @@ export default function WebmasterConsole({ currentUser }) {
                         </td>
                         <td className="p-2 border-r border-white/40 text-slate-600">{u.email}</td>
                         <td className="p-2 border-r border-white/40">
-                          <span className="text-emerald-700 font-bold bg-emerald-100/80 border border-emerald-300 px-2 py-0.5 rounded-xs text-[10px]">
+                          <span className="text-emerald-700 font-bold px-2 py-0.5 text-[10px]">
                             {u.is_active ? 'ACTIVE' : 'INACTIVE'}
                           </span>
                         </td>
@@ -502,7 +502,6 @@ export default function WebmasterConsole({ currentUser }) {
                               }}
                               className="px-2 py-1 rounded-xs bg-[#e7f0f5] hover:bg-[#1c508c] text-[#112047] hover:text-white border border-[#3699c2]/50 font-sans font-bold text-[11px] inline-flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
                             >
-                              <KeyRound className="w-3 h-3" />
                               <span>Change Password</span>
                             </button>
                           ) : (

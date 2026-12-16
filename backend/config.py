@@ -53,6 +53,10 @@ class Settings(BaseSettings):
         "http://127.0.0.1:8787",
         "http://localhost:5173",
         "http://127.0.0.1:5173",
+        "http://localhost:8484",
+        "http://127.0.0.1:8484",
+        "http://localhost:8002",
+        "http://127.0.0.1:8002",
         "https://webmap.rhdbridge.com"
     ]
 

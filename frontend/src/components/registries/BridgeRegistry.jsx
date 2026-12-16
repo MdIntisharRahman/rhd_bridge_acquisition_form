@@ -7,6 +7,7 @@ import {
   Plus, 
   Eye, 
   Globe,
+  MapPin,
   Layers,
   CheckCircle,
   Clock,
@@ -319,21 +320,19 @@ export default function BridgeRegistry({ onOpenBridge, onNewBridge }) {
                           className="p-1 rounded-xs hover:text-[#112047] table-action-icon"
                           title="Download Tabular Engineering Schedule (Excel)"
                         >
-                          <FileSpreadsheet className="w-3.5 h-3.5 text-[#15db7c]" />
+                          <FileSpreadsheet className="w-3.5 h-3.5 text-[#b8257e]" />
                         </a>
 
-                        {/* Open in RHD Webmap */}
-                        {b.location_lat_lng && (
-                          <a
-                            href={`https://webmap.rhdbridge.com/?code=${b.code}&lat=${b.location_lat_lng.split(',')[0].trim()}&lng=${b.location_lat_lng.split(',')[1]?.trim()}`}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="p-1 rounded-xs text-[#112047] table-action-icon"
-                            title="Open in Live RHD Webmap GIS"
-                          >
-                            <Globe className="w-3.5 h-3.5" />
-                          </a>
-                        )}
+                        {/* Open in RHD Webmap (Works immediately upon initialization via GPS or Division fallback) */}
+                        <a
+                          href={api.getWebmapPointUrl(b.code, b.location_lat_lng)}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="p-1 rounded-xs text-[#112047] hover:text-[#1c508c] table-action-icon"
+                          title={b.location_lat_lng ? 'Locate Bridge Point on RHD Webmap GIS' : 'Open Bridge Demand Point on RHD Webmap GIS (Division Centroid)'}
+                        >
+                          <Globe className="w-3.5 h-3.5" />
+                        </a>
                       </div>
                     </td>
                   </tr>

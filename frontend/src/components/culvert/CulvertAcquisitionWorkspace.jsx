@@ -16,7 +16,8 @@ import {
   Trash2,
   Lock,
   History,
-  Shield
+  Shield,
+  Globe
 } from 'lucide-react';
 import { api } from '../../services/api';
 import UnifiedSideFlowPanel from '../workflow/UnifiedSideFlowPanel';
@@ -756,6 +757,20 @@ export default function CulvertAcquisitionWorkspace({
                 <span>{downloadingExport === 'zip' ? 'Exporting...' : 'ZIP Dossier'}</span>
               </a>
             </>
+          )}
+
+          {acquisitionId && formData.code && (
+            <a
+              href={api.getWebmapPointUrl(formData.code, formData.location_lat_lng)}
+              target="_blank"
+              rel="noreferrer"
+              className="px-3 py-1.5 bg-white hover:bg-slate-100 border border-slate-300 text-[#112047] font-semibold flex items-center space-x-1.5 transition-colors cursor-pointer"
+              style={{ fontFamily: 'var(--font-body)' }}
+              title="Locate this initialized Culvert Demand Point on RHD Webmap GIS"
+            >
+              <Globe className="w-3.5 h-3.5 text-[#1c508c]" />
+              <span>View on Webmap</span>
+            </a>
           )}
 
           {acquisitionId && (

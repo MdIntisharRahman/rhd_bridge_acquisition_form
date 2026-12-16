@@ -327,21 +327,19 @@ export default function CulvertRegistry({ onOpenCulvert, onNewCulvert }) {
                             className="p-1 rounded-xs text-[#00225a] table-action-icon"
                             title="Download Tabular Engineering Schedule (Excel)"
                           >
-                            <FileSpreadsheet className="w-3.5 h-3.5 text-[#15db7c]" />
+                            <FileSpreadsheet className="w-3.5 h-3.5 text-[#b8257e]" />
                           </a>
 
-                          {/* Open in RHD Webmap */}
-                          {c.location_lat_lng && (
-                            <a
-                              href={`https://webmap.rhdbridge.com/?code=${c.code}&lat=${c.location_lat_lng.split(',')[0].trim()}&lng=${c.location_lat_lng.split(',')[1]?.trim()}`}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="p-1 rounded-lg text-[#034081] table-action-icon"
-                              title="Open in Live RHD Webmap GIS"
-                            >
-                              <Globe className="w-3.5 h-3.5" />
-                            </a>
-                          )}
+                          {/* Open in RHD Webmap (Works immediately upon initialization via GPS or Division fallback) */}
+                          <a
+                            href={api.getWebmapPointUrl(c.code, c.location_lat_lng)}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="p-1 rounded-lg text-[#034081] hover:text-[#1c508c] table-action-icon"
+                            title={c.location_lat_lng ? 'Locate Culvert Point on RHD Webmap GIS' : 'Open Culvert Demand Point on RHD Webmap GIS (Division Centroid)'}
+                          >
+                            <Globe className="w-3.5 h-3.5" />
+                          </a>
                         </div>
                       </td>
                     </tr>

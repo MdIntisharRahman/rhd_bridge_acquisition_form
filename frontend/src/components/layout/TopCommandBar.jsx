@@ -2,8 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import {
   ChevronDown,
   Globe,
-  PanelLeftClose,
-  PanelLeftOpen,
+  LayoutGrid,
+  LayoutGrid,
   User,
   KeyRound,
   LogOut,
@@ -131,7 +131,7 @@ export default function TopCommandBar({
             aria-label="Toggle Sidebar"
             aria-expanded={sidebarOpen}
           >
-            {sidebarOpen ? <PanelLeftClose className="w-4 h-4" /> : <PanelLeftOpen className="w-4 h-4" />}
+            {sidebarOpen ? <LayoutGrid className="w-4 h-4" /> : <LayoutGrid className="w-4 h-4" />}
           </button>
         )}
 

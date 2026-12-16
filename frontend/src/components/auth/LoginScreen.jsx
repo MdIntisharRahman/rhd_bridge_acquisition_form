@@ -108,7 +108,7 @@ export default function LoginScreen({ onLoginSuccess }) {
                 required
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="e.g. ee_dhaka, sde_dhaka, bdd_ee_1"
+                placeholder="e.g. ee_bdd1, sde_bdd1, ee_comilla, sde1_comilla"
                 className="eng-input w-full !pl-9 font-mono text-sm"
               />
             </div>

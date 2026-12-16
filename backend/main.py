@@ -42,10 +42,10 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
             # Allow Webmap portal to embed preview iframe seamlessly
             if "x-frame-options" in response.headers:
                 del response.headers["x-frame-options"]
-            csp_frame = "frame-ancestors 'self' https://webmap.rhdbridge.com http://localhost:8484 http://127.0.0.1:8484 https://*.rhdbridge.com;"
+            csp_frame = "frame-ancestors 'self' https://webmap.rhdbridge.com http://localhost:8484 http://127.0.0.1:8484 http://localhost:8002 http://127.0.0.1:8002 https://*.rhdbridge.com;"
         else:
             response.headers["X-Frame-Options"] = "SAMEORIGIN"
-            csp_frame = "frame-ancestors 'self' https://webmap.rhdbridge.com http://localhost:8484 http://127.0.0.1:8484;"
+            csp_frame = "frame-ancestors 'self' https://webmap.rhdbridge.com http://localhost:8484 http://127.0.0.1:8484 http://localhost:8002 http://127.0.0.1:8002;"
             
         response.headers["X-XSS-Protection"] = "1; mode=block"
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"

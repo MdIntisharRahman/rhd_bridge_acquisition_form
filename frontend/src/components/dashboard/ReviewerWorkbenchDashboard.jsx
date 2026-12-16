@@ -33,13 +33,13 @@ export default function ReviewerWorkbenchDashboard({ currentUser, onOpenBridge, 
   const [loading, setLoading] = useState(true);
   const [scopeFilter, setScopeFilter] = useState('vested'); // 'vested' or 'all'
 
-  // Identify user's division number (1, 2, 3 or custom)
+  // Identify user's division number (1, 2, 3)
   const username = currentUser?.username?.toLowerCase() || '';
   const divId = currentUser?.office_division_id;
   let userBddNumber = 1;
-  if (username.includes('2') || divId === 73) userBddNumber = 2;
-  else if (username.includes('3') || divId === 74) userBddNumber = 3;
-  else if (username.includes('1') || divId === 72) userBddNumber = 1;
+  if (divId === 73 || username.includes('bdd2') || username.includes('_2')) userBddNumber = 2;
+  else if (divId === 74 || username.includes('bdd3') || username.includes('_3')) userBddNumber = 3;
+  else if (divId === 72 || username.includes('bdd1') || username.includes('_1')) userBddNumber = 1;
 
   const currentJurisdiction = JURISDICTION_INFO[userBddNumber] || JURISDICTION_INFO[1];
 

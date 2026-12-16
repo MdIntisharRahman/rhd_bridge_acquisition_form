@@ -190,6 +190,24 @@ export const api = {
     body: JSON.stringify(payload)
   }),
   getWebmapFeaturesGeoJSON: () => request('/webmap/features.geojson'),
+  getWebmapPointUrl: (code, latLngStr = '') => {
+    const isLocal = typeof window !== 'undefined' && (
+      window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+    );
+    const base = isLocal ? `http://${window.location.hostname}:8484` : 'https://webmap.rhdbridge.com';
+    const params = new URLSearchParams();
+    if (code) params.set('code', code);
+    if (latLngStr && typeof latLngStr === 'string' && latLngStr.includes(',')) {
+      const parts = latLngStr.split(',');
+      const lat = parseFloat(parts[0].trim());
+      const lng = parseFloat(parts[1]?.trim());
+      if (!isNaN(lat) && !isNaN(lng)) {
+        params.set('lat', lat.toFixed(6));
+        params.set('lng', lng.toFixed(6));
+      }
+    }
+    return `${base}/?${params.toString()}`;
+  },
 
   // --- Supreme Operations Console ---
   getSupremeTasks: () => request('/supreme/tasks'),

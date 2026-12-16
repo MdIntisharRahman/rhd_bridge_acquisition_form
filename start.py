@@ -125,12 +125,13 @@ def find_python():
         shutil.which("py"),
     ]
 
-    # Windows root and AppData standard paths
+    # Windows root, Programs, and AppData standard paths
     if IS_WINDOWS:
         for drive in ("C", "D", "E", "F"):
-            for ver in ("314", "313", "312", "311", "310", "39"):
+            for ver in ("314", "313", "312", "311", "310", "39", "315"):
                 system_candidates.append(f"{drive}:\\Python{ver}\\python.exe")
                 system_candidates.append(f"{drive}:\\Python Environment\\Python{ver}\\python.exe")
+                system_candidates.append(f"{drive}:\\Programs\\Python Environment\\Python{ver}\\python.exe")
                 system_candidates.append(f"{drive}:\\Python\\python.exe")
         
         local_appdata = os.environ.get("LOCALAPPDATA", "")
