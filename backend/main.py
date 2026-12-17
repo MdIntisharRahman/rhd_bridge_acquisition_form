@@ -51,14 +51,15 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
         response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(self)"
         
-        # Defense-in-depth CSP allowing trusted OSM and RHD GIS sources
+        # Defense-in-depth CSP allowing trusted OSM and RHD GIS sources + embedded Webmap borelog form
         csp = (
             "default-src 'self'; "
             "script-src 'self' 'unsafe-inline' 'unsafe-eval'; "
             "style-src 'self' 'unsafe-inline'; "
             "img-src 'self' data: blob: https://*.tile.openstreetmap.org https://webmap.rhdbridge.com; "
-            "connect-src 'self' https://webmap.rhdbridge.com http://localhost:* ws://localhost:*; "
+            "connect-src 'self' https://webmap.rhdbridge.com http://localhost:* http://127.0.0.1:* ws://localhost:*; "
             "font-src 'self' data:; "
+            "frame-src 'self' https://webmap.rhdbridge.com http://localhost:8383 http://127.0.0.1:8383 http://localhost:8484 http://127.0.0.1:8484; "
             f"{csp_frame}"
         )
         response.headers["Content-Security-Policy"] = csp

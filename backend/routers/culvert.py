@@ -296,6 +296,12 @@ def transition_culvert_status(
     )
 
     try:
+        from backend.routers.webmap import promote_acquisition_borelogs_on_webmap
+        promote_acquisition_borelogs_on_webmap(item, "CULVERT", db)
+    except Exception as e:
+        logger.debug("Webmap borelog 1C promotion notice on culvert transition: %s", e)
+
+    try:
         nas_storage.sync_demand_json(item, db)
     except Exception as e:
         logger.debug("NAS sync notice on culvert transition: %s", e)

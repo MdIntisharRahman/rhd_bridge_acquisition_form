@@ -21,6 +21,8 @@ class Settings(BaseSettings):
     SQLITE_FALLBACK_URL: str = "sqlite:///./rhd_adds_fallback.db"
     
     WEBMAP_BASE_URL: str = os.getenv("WEBMAP_BASE_URL", "https://webmap.rhdbridge.com")
+    WEBMAP_INTERNAL_URL: str = os.getenv("WEBMAP_INTERNAL_URL", "")
+    DESC_WEBMAP_SHARED_SECRET: str = os.getenv("DESC_WEBMAP_SHARED_SECRET", "rhd-desc-webmap-borelog-sync-2026")
     UPLOAD_DIR: str = os.getenv(
         "UPLOAD_DIR",
         os.path.join(os.path.dirname(os.path.abspath(__file__)), "uploads")

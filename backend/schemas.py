@@ -429,8 +429,19 @@ class BoreholeLogBase(BaseModel):
 class BoreholeLogCreate(BoreholeLogBase):
     pass
 
+class CanonicalBorelogSubmitRequest(BaseModel):
+    borehole_no: int
+    payload: Dict[str, Any]
+    chainage: Optional[str] = None
+
 class BoreholeLogResponse(BoreholeLogBase):
     id: int
+    canonical_geojson: Optional[str] = None
+    webmap_f_file: Optional[str] = None
+    webmap_sync_status: Optional[str] = "PENDING"
+    webmap_synced_at: Optional[datetime] = None
+    webmap_sync_error: Optional[str] = None
+    nas_json_path: Optional[str] = None
     updated_at: datetime
 
     class Config:

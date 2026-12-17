@@ -137,6 +137,8 @@ export default function CulvertAcquisitionWorkspace({
     Number(currentUser.office_division_id) === Number(formData.division_id)
   );
   const canEditPlacement = isSupremeOrWebmaster || (isFieldRole && (!acquisitionId || isSameFieldDivision));
+  const isDesignOfficeRole = ['BDD_EE', 'BDD_SDE', 'BDC_SE', 'BMW_ACE'].includes(currentUser?.role);
+  const canEditBorelogs = canEditPlacement || isDesignOfficeRole;
 
   const [zones, setZones] = useState([]);
   const [circles, setCircles] = useState([]);
@@ -1957,8 +1959,10 @@ export default function CulvertAcquisitionWorkspace({
           </div>
         </div>
 
+      </fieldset>
+
       {/* ====================================================================== */}
-      {/* [CLV-TAB-06] WEBMAP GIS & BORELOGS */}
+      {/* [CLV-TAB-06] WEBMAP GIS & BORELOGS (Editable by Field + BDD/Webmaster) */}
       {/* ====================================================================== */}
       <div
         id="panel-CLV-TAB-06"
@@ -1968,14 +1972,19 @@ export default function CulvertAcquisitionWorkspace({
       >
         <RhdWebmapBorelogForm
           structureCode={formData.code}
+          structureName={formData.culvert_name}
+          roadName={formData.road_name}
+          divisionName={formData.division_name}
+          locationLatLng={formData.location_lat_lng || formData.bms_lat_lng}
+          chainageText={formData.location_chainage_lrp_gps}
+          workflowStatus={formData.workflow_status}
           acquisitionType="CULVERT"
           acquisitionId={acquisitionId}
           totalBoreholes={formData.total_borehole_count}
-          readOnly={!canEditPlacement}
+          readOnly={!canEditBorelogs}
           onBoreholeCountChange={count => setFormData({ ...formData, total_borehole_count: count })}
         />
       </div>
-      </fieldset>
 
       {/* CLV-TAB-07: Prepared Design Deliverables Package */}
       <div

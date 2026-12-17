@@ -54,6 +54,13 @@ def run_auto_schema_migrations(eng):
         ("attachments", "file_path", "VARCHAR(500)"),
         ("attachments", "stored_file_name", "VARCHAR(255)"),
         ("attachments", "demand_officer_type", "VARCHAR(50)"),
+
+        ("borehole_logs", "canonical_geojson", "TEXT"),
+        ("borehole_logs", "webmap_f_file", "VARCHAR(128)"),
+        ("borehole_logs", "webmap_sync_status", "VARCHAR(32) DEFAULT 'PENDING'"),
+        ("borehole_logs", "webmap_synced_at", "TIMESTAMP"),
+        ("borehole_logs", "webmap_sync_error", "TEXT"),
+        ("borehole_logs", "nas_json_path", "VARCHAR(500)"),
     ]
     try:
         inspector = inspect(eng)

@@ -185,6 +185,38 @@ export const api = {
     method: 'POST',
     body: JSON.stringify(data)
   }),
+  submitCanonicalBorelog: (acqType, acqId, boreholeNo, payload, chainage = null) =>
+    request(`/webmap/borelogs/${acqType}/${acqId}/submit-canonical`, {
+      method: 'POST',
+      body: JSON.stringify({ borehole_no: boreholeNo, payload, chainage })
+    }),
+  retryBorelogWebmapSync: (acqType, acqId, boreholeNo) =>
+    request(`/webmap/borelogs/${acqType}/${acqId}/${boreholeNo}/retry-sync`, {
+      method: 'POST'
+    }),
+  downloadBorelogJson: async (acqType, acqId, boreholeNo, suggestedFilename = null) => {
+    const token = localStorage.getItem('rhd_token');
+    const headers = {};
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+    const res = await fetch(`${API_BASE}/webmap/borelogs/${acqType}/${acqId}/${boreholeNo}/json`, { headers });
+    if (!res.ok) throw new Error(`Download failed (HTTP ${res.status})`);
+    const blob = await res.blob();
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = suggestedFilename || `BH-${boreholeNo}.JSON`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.URL.revokeObjectURL(url);
+  },
+  getWebmapBorelogEmbedUrl: (readOnly = false) => {
+    const isLocal = typeof window !== 'undefined' && (
+      window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+    );
+    const base = isLocal ? `http://${window.location.hostname}:8484` : 'https://webmap.rhdbridge.com';
+    return `${base}/borelog-entry.html?embed=desc&v=18${readOnly ? '&readonly=1' : ''}`;
+  },
   syncWebmapBorelog: (payload) => request('/webmap/sync-borelogs', {
     method: 'POST',
     body: JSON.stringify(payload)

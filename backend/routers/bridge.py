@@ -279,6 +279,12 @@ def transition_bridge_status(
     )
 
     try:
+        from backend.routers.webmap import promote_acquisition_borelogs_on_webmap
+        promote_acquisition_borelogs_on_webmap(item, "BRIDGE", db)
+    except Exception as e:
+        logger.debug("Webmap borelog 1C promotion notice on bridge transition: %s", e)
+
+    try:
         nas_storage.sync_demand_json(item, db)
     except Exception as e:
         logger.debug("NAS sync notice on transition: %s", e)

@@ -73,7 +73,7 @@ class NASStorageManager:
 
     def serialize_demand(self, item, db: Session) -> Dict[str, Any]:
         """Full structural JSON serialization of a demand placement."""
-        from backend.models import Attachment, WorkflowAuditLog
+        from backend.models import Attachment, WorkflowAuditLog, BoreholeLog
 
         acq_type = "BRIDGE" if hasattr(item, "proposed_bridge_type") else "CULVERT"
 
@@ -82,6 +82,12 @@ class NASStorageManager:
             Attachment.acquisition_type == acq_type,
             Attachment.acquisition_id == item.id
         ).order_by(Attachment.uploaded_at).all()
+
+        # Collect linked borehole logs
+        borelogs = db.query(BoreholeLog).filter(
+            BoreholeLog.acquisition_type == acq_type,
+            BoreholeLog.acquisition_id == item.id
+        ).order_by(BoreholeLog.borehole_no).all()
 
         # Collect audit logs
         audit_logs = db.query(WorkflowAuditLog).filter(
@@ -143,6 +149,22 @@ class NASStorageManager:
                 }
                 for a in attachments
             ],
+            "borelogs": [
+                {
+                    "id": b.id,
+                    "borehole_no": b.borehole_no,
+                    "borehole_uid": b.borehole_uid,
+                    "webmap_f_file": b.webmap_f_file,
+                    "webmap_sync_status": b.webmap_sync_status,
+                    "nas_json_path": b.nas_json_path,
+                    "lat": b.lat,
+                    "lng": b.lng,
+                    "ground_bed_rl": b.ground_bed_rl,
+                    "water_table_depth": b.water_table_depth,
+                    "updated_at": b.updated_at.isoformat() if b.updated_at else None,
+                }
+                for b in borelogs
+            ],
             "workflow_audit_trail": [
                 {
                     "id": log.id,
@@ -183,6 +205,27 @@ class NASStorageManager:
         rel_path = f"{hierarchy['rel_demand']}/{json_filename}"
         logger.info("NAS demand JSON synchronized: %s", rel_path)
         return target_path
+
+    def save_borelog_json(self, item, f_file: str, canonical_payload: Dict[str, Any]) -> Tuple[str, str]:
+        """
+        Stores the complete canonical Webmap Borelog JSON inside DESC's NAS hierarchy:
+          [Zone]/[Circle]/[Division]/demand/borelogs/{f_file}
+        Returns (abs_path, rel_path).
+        """
+        hierarchy = self.get_acquisition_hierarchy(item)
+        safe_fname = re.sub(r'[\\/*?:"<>|]+', '_', (f_file or "borelog.JSON").strip())
+        if not safe_fname.lower().endswith(".json"):
+            safe_fname = f"{safe_fname}.JSON"
+
+        borelogs_dir = os.path.join(hierarchy["abs_demand"], "borelogs")
+        os.makedirs(borelogs_dir, exist_ok=True)
+        abs_path = os.path.join(borelogs_dir, safe_fname)
+        with open(abs_path, "w", encoding="utf-8") as f:
+            json.dump(canonical_payload, f, indent=2, ensure_ascii=False)
+
+        rel_path = f"{hierarchy['rel_demand']}/borelogs/{safe_fname}"
+        logger.info("NAS borelog JSON stored: %s", rel_path)
+        return abs_path, rel_path
 
     def get_demand_json(self, item) -> Optional[Dict[str, Any]]:
         """Reads and returns the stored demand JSON manifest from the NAS hierarchy."""

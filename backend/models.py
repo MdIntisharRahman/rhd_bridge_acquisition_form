@@ -433,6 +433,12 @@ class BoreholeLog(Base):
     spt_json = Column(Text, nullable=True)      # List of {depth, b150, b300, b450, n_value}
     sample_json = Column(Text, nullable=True)   # List of {depth, sample_type, recovery_pct, rqd_pct}
     lab_json = Column(Text, nullable=True)      # Soil lab parameters
+    canonical_geojson = Column(Text, nullable=True)       # Complete Webmap canonical Borelog GeoJSON Feature
+    webmap_f_file = Column(String(128), nullable=True)    # Canonical 63-char {uid}.JSON filename
+    webmap_sync_status = Column(String(32), default="PENDING")  # PENDING | STAGED | PUBLISHED | FAILED
+    webmap_synced_at = Column(DateTime, nullable=True)
+    webmap_sync_error = Column(Text, nullable=True)
+    nas_json_path = Column(String(500), nullable=True)    # Stored path in DESC NAS hierarchy
     attachment_file = Column(String(255), nullable=True)
     updated_at = Column(DateTime, default=datetime.datetime.utcnow, onupdate=datetime.datetime.utcnow)
 

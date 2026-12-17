@@ -128,6 +128,8 @@ export default function BridgeAcquisitionWorkspace({
     Number(currentUser.office_division_id) === Number(formData.division_id)
   );
   const canEditPlacement = isSupremeOrWebmaster || (isFieldRole && (!acquisitionId || isSameFieldDivision));
+  const isDesignOfficeRole = ["BDD_EE", "BDD_SDE", "BDC_SE", "BMW_ACE"].includes(currentUser?.role);
+  const canEditBorelogs = canEditPlacement || isDesignOfficeRole;
 
   const [zones, setZones] = useState([]);
   const [circles, setCircles] = useState([]);
@@ -3112,8 +3114,10 @@ export default function BridgeAcquisitionWorkspace({
             </div>
           </div>
 
+          </fieldset>
+
           {/* ====================================================================== */}
-          {/* [TAB-06] WEBMAP GIS & BORELOG FORM */}
+          {/* [TAB-06] WEBMAP GIS & BORELOG FORM (Editable by Field + BDD/Webmaster) */}
           {/* ====================================================================== */}
           <div
             id="panel-TAB-06"
@@ -3123,16 +3127,21 @@ export default function BridgeAcquisitionWorkspace({
           >
             <RhdWebmapBorelogForm
               structureCode={formData.code}
+              structureName={formData.bridge_name}
+              roadName={formData.road_name}
+              divisionName={formData.division_name}
+              locationLatLng={formData.location_lat_lng || formData.bms_lat_lng}
+              chainageText={formData.location_chainage_gps_text}
+              workflowStatus={formData.workflow_status}
               acquisitionType="BRIDGE"
               acquisitionId={acquisitionId}
               totalBoreholes={formData.total_borehole_count}
-              readOnly={!canEditPlacement}
+              readOnly={!canEditBorelogs}
               onBoreholeCountChange={(count) =>
                 setFormData({ ...formData, total_borehole_count: count })
               }
             />
           </div>
-          </fieldset>
 
           {/* TAB-07: Prepared Design Deliverables Package */}
           <div
